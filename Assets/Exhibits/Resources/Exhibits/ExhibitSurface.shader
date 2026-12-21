@@ -1,6 +1,6 @@
 Shader "Ares/ExhibitSurface"
 {
-    Properties { _MainTex ("Albedo", 2D) = "white" {} }
+    Properties { _MainTex ("Albedo", 2D) = "white" {} _Studio("Studio",Vector)=(1,1,1,0) }
     SubShader
     {
         Tags { "RenderType"="Opaque" "Queue"="Geometry" }
@@ -29,7 +29,7 @@ Shader "Ares/ExhibitSurface"
                 float4 tex : TEXCOORD2;
                 float4 tint : COLOR;
             };
-            sampler2D _MainTex;
+            sampler2D _MainTex; float4 _Studio;
 
             Output vert(Input v)
             {
@@ -66,7 +66,8 @@ Shader "Ares/ExhibitSurface"
                 float3 c = base * light * (1.0-.12*metal);
                 c += spec * (highlight*(.28+.57*metal) + stripe*(.04+.26*metal) + rim*.19)
                      * (1.-.64*rough);
-                return half4(c*ao,1);
+                c+=_Studio.w*pow(saturate(dot(refl,normalize(float3(-.48,.54,-.58)))),12)*float3(.16,.114,.06);
+                return half4(c*ao*_Studio.rgb,1);
             }
             ENDCG
         }

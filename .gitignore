@@ -30,3 +30,5 @@ node_modules/
 **/.build/
 /Previews/*failure.jpg
 /DesignMars/
+
+/Previews/*cosmos-postcard.png

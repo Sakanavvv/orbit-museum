@@ -39,6 +39,7 @@ fetch('StreamingAssets/history.json').then(r=>r.json()).then(({moon})=>{
  landingRows=rows;prepareGlobe()
 }).catch(()=>notify('登月点数据未能载入，仍可浏览展厅。'))
 function changeHall(isMoon){
+ window.leaveOrbit?.();inSpace=false;
  lunar=isMoon;document.body.classList.toggle('lunar',lunar)
  const labels=lunar?lunaNames:names
  for(let i=1;i<labels.length;i++)$('pin'+i).lastElementChild.textContent=labels[i]
@@ -50,7 +51,7 @@ function changeHall(isMoon){
 }
 $('moonHall').onclick=()=>changeHall(true)
 $('marsHall').onclick=()=>changeHall(false)
-window.addEventListener('hashchange',()=>{if(ready)changeHall(location.hash!=='#mars')})
+window.addEventListener('hashchange',()=>{if(ready)window.orbitRoute()})
 function timeTravel(id){
  pause();closeVoice();stopSequence()
  window.openChronicle(lunar,id)
@@ -178,4 +179,3 @@ document.addEventListener('click',e=>{
  }
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSequence()})
-

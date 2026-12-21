@@ -10,7 +10,7 @@ const icon=(name)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${({
  plus:'M12 4v16M4 12h16',drag:'M2 12h20m-4-4 4 4-4 4M6 8l-4 4 4 4M12 2v20m-3-3 3 3 3-3M9 5l3-3 3 3',
  key:'M2 5h20v14H2ZM6 9h.1m4 0h.1m4 0h.1m4 0h.1M7 15h10',mouse:'M6 8a6 6 0 0 1 12 0v8a6 6 0 0 1-12 0ZM12 2v7',
 })[name]}"/></svg>`
-let lunar=true
+let inSpace=true,lunar=true
 const names=['漫游','毅力号','机智号','首飞放映','杰泽罗','着陆实验'],en=['','PERSEVERANCE','INGENUITY','FIRST FLIGHT','JEZERO CRATER','LANDING LAB']
 const titles=['','毅力号火星车','机智号直升机','消失的半分钟','杰泽罗陨石坑']
 const intro=['','看看六个车轮上方的桅杆。正是这里的双镜头相机，在火星上记录了机智号第一次飞行。','机智号靠太阳能充电，两组旋翼向相反方向转动。选择一次飞行，比较它飞得多高、多远。','飞了 39.1 秒，水平距离却是 0 米。留意地面上的影子，机智号在原地完成了垂直起降和悬停。','这里曾有河流把泥沙带入湖泊，留下三角洲。顺着车轮的痕迹，看看毅力号怎样寻找和保存岩石样本。']
@@ -29,8 +29,8 @@ const num=i=>String(i).padStart(2,'0')
 const source=(url,msg='原始资料')=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${msg} ↗</a>`
 function startTour(){ready=true;if(position.x!=null)reveal()}
 function reveal(){if(!ready||hud.classList.contains('ready'))return
- hud.classList.add('ready');$('loading').hidden=true;changeHall(location.hash!=='#mars');canvas.focus({preventScroll:true})}
-hud.innerHTML=`<header><div class="brand">${icon('logo')}<div><b>星迹　探索馆</b><small>ORBIT　/　MUSEUM</small></div></div>
+ hud.classList.add('ready');$('loading').hidden=true;window.orbitRoute();canvas.focus({preventScroll:true})}
+hud.innerHTML=`<header><div class="brand" id="toSpace" tabindex="0" role="button" aria-label="返回太阳系">${icon('logo')}<div><b>星迹　↗ 太阳系</b><small>RETURN TO ORBIT</small></div></div>
 <div id="hallTabs"><button id="moonHall"><i></i>月球馆</button><button id="marsHall"><i></i>火星馆</button></div>
 <div class="tools"><button id="timeline" aria-label="探测史"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v5l4 2"/></svg>探测史</button><button id="map" aria-label="展馆地图">${icon('map')}<span>展馆地图</span></button><button id="help" aria-label="操作与资料">${icon('info')}<span>参观说明</span></button><button id="full" aria-label="全屏切换" class="square">${icon('full')}</button></div></header>
 <div id="pins">${[1,2,3,4,5,11,12,30,31,32,33,34,35,36].map(i=>`<button id="pin${i}" class="marker ${i>9?'part':''}" hidden><i>${i>9?'':num(i)}</i><b>${names[i]||(i===11?'Mastcam-Z':'WATSON')}</b></button>`).join('')}</div>
@@ -84,11 +84,12 @@ function choose(id){
  send('Focus',id);details.hidden=view===0
  $('touch').hidden=view!==0
  for(let el of document.querySelectorAll('.marker,#gauge'))el.hidden=true
- for(let el of document.querySelectorAll('nav button'))el.classList.toggle('on',+el.dataset.view===view)
+ for(let el of document.querySelectorAll('#hud nav button'))el.classList.toggle('on',+el.dataset.view===view)
  $('hint').innerHTML=(view===0?`<span>${icon('key')}WASD 移动</span><span>${icon('drag')}拖动环视</span><span>${icon('mouse')}点击展签</span>`:`<span>${icon('drag')}${view<3||view===5||(lunar&&view===3)?'拖动环绕 · 滚轮缩放':'拖动查看'}</span><span>Esc 回到漫游</span>`)
  if(view)display()
 }
 window.pin=(id,x,y,z)=>{
+ if(id>=50){window.placeWorld?.(id-50,x,y,z);return}
  if(id===21||id===22){
   if(lunar||view!==2||!flightRows.length)return
   let g=$('gauge')
@@ -102,7 +103,7 @@ window.pin=(id,x,y,z)=>{
  b.hidden=!ok||z<.1||x<.04||x>(view&&innerWidth>innerHeight*1.1?.69:.96)||y<(id>=30?.096:.145)||y>.84
  if(!b.hidden){b.style.left=(100*x)+'%';b.style.top=(100*y)+'%';b.classList.toggle('active',id===part)}
 }
-window.museumPose=(x,z,rise,yaw,focus)=>{position={x,z,rise,yaw,focus};if(ready)reveal()}
+window.museumPose=(x,z,rise,yaw,focus)=>{position={x,z,rise,yaw,focus};if(ready)reveal();if(inSpace&&focus===99&&$('elapsed'))$('elapsed').textContent='+'+Math.round(x).toLocaleString('zh-CN')+' 天'}
 fetch('StreamingAssets/flights.json').then(r=>r.json()).then(({flights:f})=>{
  if(f.length!==72||f.some((r,i)=>r.id!==i+1||!r.date||(i&&f[i-1].date>=r.date)||!['id','sol','altitude','distance','duration','speed'].every(k=>Number.isFinite(r[k])&&r[k]>=0)||r.altitude>24))throw Error('bad records')
  flightRows=f;if(!lunar&&view===2)display()
@@ -154,7 +155,7 @@ function drive(){if(!ready)return
 function pause(){pointer=null;keys.clear();drive()}
 function keyName(e){return ({arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'})[e.key.toLowerCase()]||e.key.toLowerCase()}
 window.addEventListener('keydown',e=>{
- if(!ready||modal.open||document.body.classList.contains('chronicle-open')||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+ if(inSpace||!ready||modal.open||document.body.classList.contains('chronicle-open')||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
  if(e.key==='Escape'){if(view)choose(-1);return}
  if(e.target.tagName==='INPUT'&&e.key.startsWith('Arrow'))return
  if(/^[0-5]$/.test(e.key)&&!(lunar&&e.key==='5')){choose(+e.key);return}
@@ -170,4 +171,4 @@ canvas.onpointerdown=e=>{if(!ready)return;canvas.setPointerCapture(e.pointerId);
 canvas.onpointermove=e=>{if(!pointer||pointer.id!==e.pointerId)return
  let x=e.clientX-pointer.x,y=e.clientY-pointer.y;pointer.x=e.clientX;pointer.y=e.clientY;send('Pan',x+','+y)}
 canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>{pointer=null}
-canvas.onwheel=e=>{e.preventDefault();if(view===1||view===2||view===5||(lunar&&view===3))send('Zoom',e.deltaY)}
+canvas.onwheel=e=>{e.preventDefault();if(inSpace||view===1||view===2||view===5||(lunar&&view===3))send('Zoom',e.deltaY)}

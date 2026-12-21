@@ -1,0 +1,26 @@
+{
+  "sun": {
+    "src": "sun.mp3",
+    "label": "太阳振动转声",
+    "credit": "A. Kosovichev, Stanford Experimental Physics Lab · SOHO (ESA & NASA)",
+    "url": "https://www.nasa.gov/solar-system/sounds-of-the-sun/"
+  },
+  "mars": {
+    "src": "mars.mp3",
+    "label": "机智号第四飞 · 旋翼实录",
+    "credit": "NASA/JPL-Caltech/LANL/CNES/CNRS/ISAE-Supaéro",
+    "url": "https://science.nasa.gov/resource/listen-to-nasas-ingenuity-mars-helicopter-in-flight-2/"
+  },
+  "jupiter": {
+    "src": "jupiter.mp3",
+    "label": "朱诺号 · 木星极光电波转声",
+    "credit": "NASA/JPL-Caltech/SwRI/Univ. of Iowa",
+    "url": "https://science.nasa.gov/photojournal/juno-listens-to-jupiters-auroras-sing/"
+  },
+  "saturn": {
+    "src": "saturn.mp3",
+    "label": "卡西尼号 · 土星极光电波转声",
+    "credit": "NASA/JPL/University of Iowa",
+    "url": "https://science.nasa.gov/photojournal/eerie-sounds-of-saturns-radio-emissions/"
+  }
+}

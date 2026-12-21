@@ -14,7 +14,7 @@ async function visit(browser, mobile) {
   const prefix = mobile ? 'phone-' : 'desk-'
   const p = await browser.newPage({ viewport, deviceScaleFactor: 1, hasTouch: mobile })
   const url = new URL(base)
-  url.hash = mobile ? 'mars' : ''
+  url.hash = mobile ? 'mars' : 'moon'
   const errors = []
   const start = Date.now()
   const log = (...args) => console.log(prefix, Date.now() - start, 'ms', ...args)

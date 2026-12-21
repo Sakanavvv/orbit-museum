@@ -15,13 +15,15 @@ public static class ExhibitLoader
         string displayName;
         switch (key)
         {
+            case "voyager": displayName = "Voyager"; break;
+            case "record": displayName = "Golden Record and case"; break;
             case "rover": displayName = "Perseverance"; break;
             case "heli": displayName = "Ingenuity"; break;
             case "lm": displayName = "Apollo Lunar Module"; break;
             case "lrv": displayName = "Lunar Roving Vehicle"; break;
             default: throw new System.ArgumentException(nameof(key));
         }
-        var source = Resources.Load<TextAsset>(Path + key);
+        var source = Resources.Load<TextAsset>((key=="record"||key=="voyager"?"Cosmos/":Path) + key);
         var shader = Resources.Load<Shader>(Path + "ExhibitSurface");
         if (!source || !shader) throw new FileNotFoundException("Missing exhibit resources: " + key);
         var root = new GameObject(displayName);

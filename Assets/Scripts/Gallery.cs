@@ -9,6 +9,16 @@ public class Gallery:MonoBehaviour {
     [DllImport("__Internal")]static extern void MuseumPosition(float x,float z,float height,float direction,int focus);
     #endif
     Camera lens;
+    Orrery cosmos;
+    bool space;
+    public void Scene(int id){cosmos?.Select(id);}
+    public void Rate(float value){if(cosmos!=null){if(value<0)cosmos.days=0;else cosmos.speed=value;}}
+    public void Flip(int mode){if(cosmos!=null)cosmos.flipped=mode==1;}
+    void Project(int id,float x,float y,float radius){
+        #if UNITY_WEBGL && !UNITY_EDITOR
+        MuseumPin(id,x,y,radius);
+        #endif
+    }
     Hall mars,moon;
     Transform lm,ascent,lrv,dish;
     Transform[] wheels;
@@ -35,9 +45,18 @@ public class Gallery:MonoBehaviour {
         lens=GetComponent<Camera>();lens.nearClipPlane=.045f;lens.farClipPlane=72;
         lens.clearFlags=CameraClearFlags.SolidColor;lens.backgroundColor=new Color(.07f,.08f,.1f);
         compact=lens.aspect<1.09f;
-        SetHall(1);
+        SetHall(2);
     }
     public void SetHall(int mode){
+        space=mode==2;
+        if(space&&cosmos==null)cosmos=new Orrery(lens,Project);
+        if(cosmos!=null)cosmos.root.SetActive(space);
+        if(space){
+            if(moon!=null)moon.house.gameObject.SetActive(false);
+            if(mars!=null)mars.house.gameObject.SetActive(false);
+            stick=Vector2.zero;return;
+        }
+        lens.farClipPlane=72;lens.nearClipPlane=.045f;
         lunar=mode==1;
         if(lunar && moon==null){
             moon=new Hall(true);
@@ -127,6 +146,7 @@ public class Gallery:MonoBehaviour {
     }
     public void Pan(string v){
         var d=Pair(v);
+        if(space){cosmos.Drag(d);return;}
         if(lunar&&focus==3){
             earthside=Quaternion.Euler(d.y*.24f,-d.x*.24f,0)*earthside;
         }else if(focus==1||focus==2||focus==5){orbit+=d.x*.31f;orbitTilt=Clamp(orbitTilt+d.y*.25f,-3,53);}
@@ -134,6 +154,7 @@ public class Gallery:MonoBehaviour {
         else {heading-=d.x*.16f;pitch=Clamp(pitch-d.y*.16f,-67,63);}
     }
     public void Zoom(float v){
+        if(space){cosmos.Zoom(v);return;}
         if(lunar){
             if(focus==1)dist=Clamp(dist+.012f*v,5.7f,16);
             if(focus==2)dist=Clamp(dist+.005f*v,1.95f,7.3f);
@@ -157,14 +178,31 @@ public class Gallery:MonoBehaviour {
     void Update(){
         float dt=Min(Time.unscaledDeltaTime,.065f);
         #if !UNITY_WEBGL || UNITY_EDITOR
+        if(Input.GetKeyDown(KeyCode.BackQuote))SetHall(2);
+        if(space){
+            if(Input.GetKeyDown(KeyCode.Tab))SetHall(1);
+            if(Input.GetKeyDown(KeyCode.Escape))Scene(-1);
+            if(Input.GetKeyDown(KeyCode.Space))Rate(cosmos.speed==0?30:0);
+            for(int k=0;k<10;k++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha0+k)))Scene(k);
+            if(Input.GetMouseButton(0))cosmos.Drag(new Vector2(Input.GetAxisRaw("Mouse X")*7,-Input.GetAxisRaw("Mouse Y")*7));
+            Zoom(-Input.mouseScrollDelta.y*60);
+        }else{
         if(Input.GetKeyDown(KeyCode.Escape))Focus(-1);
-        if(Input.GetKeyDown(KeyCode.Tab))SetHall(lunar?0:1);
+        if(Input.GetKeyDown(KeyCode.Tab))SetHall(lunar?0:2);
         if(Input.GetKeyDown(KeyCode.Space)){if(lunar&&focus==1)split=!split;if(lunar&&focus==2)drive=!drive;}
         for(int k=0;k<(lunar?5:6);k++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha0+k)))Focus(k);
         if(Input.GetMouseButton(0))Pan((Input.GetAxisRaw("Mouse X")*7).ToString(CultureInfo.InvariantCulture)+","+(-Input.GetAxisRaw("Mouse Y")*7).ToString(CultureInfo.InvariantCulture));
         stick=new Vector2(Input.GetAxisRaw("Horizontal"),Input.GetAxisRaw("Vertical"));
         Zoom(-Input.mouseScrollDelta.y*60);
+        }
         #endif
+        if(space){
+            cosmos.Update(dt);
+            #if UNITY_WEBGL && !UNITY_EDITOR
+            MuseumPosition((float)cosmos.days,0,0,0,100+cosmos.shot);
+            #endif
+            return;
+        }
         compact=lens.aspect<1.09f;
         if(lunar){
             lift=MoveTowards(lift,focus==1&&split?1:0,dt*.67f);

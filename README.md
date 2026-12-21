@@ -1,4 +1,35 @@
-# 星迹 · 月球与火星探索馆
+# 星迹 · 文明的呼唤
+
+**如果有一天，远方听见了地球，你希望他们先听见什么？**
+
+[开启旅程](https://sakanavvv.github.io/orbit-museum/)　·　[自由探索太阳系](https://sakanavvv.github.io/orbit-museum/#system)　·　[聆听金唱片](https://sakanavvv.github.io/orbit-museum/#story-7)　·　[寄一张星际明信片](https://sakanavvv.github.io/orbit-museum/#letter)　·　[策划与技术说明](Design/文明的呼唤.md)
+
+![在地球的晨昏线上启程](Previews/desk-cosmos-cover.jpg)
+
+一段八章的 Unity Web 交互叙事。从伽利略记录木星旁的四粒光点出发，跟随人类第一次把声音送进轨道，去月球和火星走一走，再追上带着金唱片离去的旅行者号。最后，在一张从远方传回来的照片上找一找地球。
+
+## 选择怎样出发
+
+- **文明之旅**　选「开启旅程」按章节前进或自动播放。可以打开原创环境配乐，听合成的卫星信标声，对照阿波罗登月原声和海盗一号彩照。点章节下方的历史档案可追溯来源。
+- **太阳系全景**　太阳、八大行星和月球都可近看。拖动环绕，滚轮或双指缩放，切换公转时间倍率。选择太阳、火星、木星、土星还能点播科学观测的声音。火星是毅力号录下的旋翼声，另外三段由仪器数据转成声音。
+- **星际寄信**　选择月球、太阳或比邻星，写下 42 字以内的问候。单程光时采用平均或近似距离。寄信是本地模拟，文字不会上传或真实发射。可下载 1600 × 1000 的 PNG 明信片。
+
+| 太阳系与公转时钟 | 土星与冰环 |
+| --- | --- |
+| ![全景](Previews/desk-cosmos-system.jpg) | ![土星](Previews/desk-cosmos-saturn.jpg) |
+| **旅行者号** | **金唱片与六段问候** |
+| ![旅行者](Previews/desk-cosmos-voyager.jpg) | ![金唱片](Previews/desk-cosmos-record.jpg) |
+| **暗淡蓝点** | **星际明信片** |
+| ![暗淡蓝点](Previews/desk-cosmos-pale-blue-dot.jpg) | ![明信片](Previews/desk-cosmos-souvenir.jpg) |
+
+[太阳系程序](Assets/Scripts/Orrery.cs)将近似公转周期映射到圆形轨道。为了同时看清内外行星，轨道间距经过压缩，天体已放大，起始角度与自转速度为展示设置。星空用于营造空间感。太阳系视图不能用于实时定位或星历计算。
+
+[天体与资料](Design/太阳系资料.md)　·　[探测器和唱片](SourceCosmos/Craft/README.md)　·　[问候档案](SourceCosmos/audio.md)　·　[探测声音](SourceCosmos/planet-audio.md)　·　[太阳系贴图](SourceCosmos/maps.md)
+
+贴图来自 [Solar System Scope](https://www.solarsystemscope.com/textures/)，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用，银河星图缩小至 4K 并重新编码。旅行者模型由 NASA / Michael D. Carbajal 制作，金唱片、独立护盖及[暗淡蓝点](https://science.nasa.gov/mission/voyager/voyager-1s-pale-blue-dot/)来自 NASA / JPL-Caltech。第七章用两面展牌对照唱片和护盖，六段录音选自 [NASA 的 55 种语言问候](https://science.nasa.gov/mission/voyager/golden-record-contents/greetings/)。制作中使用了 Codex 辅助。原始资料、音乐与项目代码的权利分别归属各自作者。
+
+## 月球与火星探索馆
+
 
 [进入月球馆](https://sakanavvv.github.io/orbit-museum/#moon)　·　[进入火星馆](https://sakanavvv.github.io/orbit-museum/#mars)　·　[双馆策划案](Design/双馆策划案.md)　·　[探测年表和原始出处](Design/探测年表.md)
 
@@ -56,8 +87,10 @@ python3 -m http.server 8811 --bind 127.0.0.1 --directory docs
 安装 Playwright，设置 `CHROME` 为本机 Chrome 路径，或使用 macOS 默认路径。在上述服务运行时执行检查。`MUSEUM_URL` 可指定其他站点，`SHOT_DIR` 可指定输出路径。
 
 ```sh
+node QA/cosmos.cjs
+node QA/listen.cjs
 node QA/dual.cjs
 node QA/tour.cjs
 ```
 
-[原版《赤迹》试玩](https://sakanavvv.github.io/ares-museum/)与[原工程及首版策划](https://github.com/Sakanavvv/ares-museum)独立保留。
+[双馆首版工程](https://github.com/Sakanavvv/orbit-museum/tree/7be79bb4c07675ef01531f8452d21d1439bdf029)、[原版《赤迹》试玩](https://sakanavvv.github.io/ares-museum/)与[原工程及首版策划](https://github.com/Sakanavvv/ares-museum)独立保留。

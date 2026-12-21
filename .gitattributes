@@ -6,3 +6,5 @@
 *.glb binary
 *.docx binary
 *.pdf binary
+
+*.mp3 binary
