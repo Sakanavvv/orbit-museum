@@ -15,9 +15,10 @@ public static class WebBuild {
         PlayerSettings.defaultScreenHeight = 900;
         PlayerSettings.colorSpace = ColorSpace.Gamma;
         PlayerSettings.WebGL.template = File.Exists("Assets/WebGLTemplates/Ares/index.html") ? "PROJECT:Ares" : "APPLICATION:Minimal";
-        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+        PlayerSettings.WebGL.decompressionFallback = true;
         PlayerSettings.WebGL.dataCaching = false;
-        PlayerSettings.WebGL.initialMemorySize = 128;
+        PlayerSettings.WebGL.initialMemorySize = 96;
         PlayerSettings.SplashScreen.show = false;
         PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Low);
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -32,6 +33,12 @@ public static class WebBuild {
         BuildReport result = BuildPipeline.BuildPlayer(new[]{scenePath},"Web",BuildTarget.WebGL,BuildOptions.None);
         Debug.Log("Museum result: "+result.summary.result+" bytes: "+result.summary.totalSize);
         if(result.summary.result!=BuildResult.Succeeded) throw new Exception("Web export failed.");
+        Directory.CreateDirectory("Web/Packs");
+        foreach(string src in Directory.GetFiles("Assets/OrbitData","*.bytes")){
+            using(var output=File.Create("Web/Packs/"+Path.GetFileNameWithoutExtension(src)+".bin"))
+            using(var zip=new System.IO.Compression.GZipStream(output,System.IO.Compression.CompressionLevel.Optimal))
+            using(var file=File.OpenRead(src))file.CopyTo(zip);
+        }
     }
 }
 public class MuseumArtSettings:AssetPostprocessor {

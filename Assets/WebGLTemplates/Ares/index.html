@@ -1,13 +1,13 @@
 <!doctype html><html lang="zh-CN">
-<head><meta charset="utf-8"><link rel="icon" href="data:,"><title>星迹 · 文明的呼唤 | 太阳系互动博物馆</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="orbit.css"><link rel="stylesheet" href="chronicle.css"><link rel="stylesheet" href="cosmos.css"></head><body class="lunar">
+<head><meta charset="utf-8"><link rel="icon" href="data:,"><title>星迹 · 文明的呼唤 | 太阳系飞行与十座探索馆</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="orbit.css?v=3"><link rel="stylesheet" href="chronicle.css?v=3"><link rel="stylesheet" href="cosmos.css?v=3"><link rel="stylesheet" href="pilot.css?v=3"></head><body class="lunar">
 <canvas id="unity-canvas" tabindex="-1" width="1440" height="900"></canvas>
 <div id="hud"></div><div id="loading"><span>星　迹</span><small>A　 C A L L　 F R O M　 E A R T H</small><progress value="0" max="1"></progress><strong id="percent">正在校准星图</strong></div>
-<script src="gallery.js"></script><script src="orbit.js"></script><script src="chronicle.js"></script>
-<script src="postcard.js"></script><script src="cosmos.js"></script>
-<script src="Build/{{{ LOADER_FILENAME }}}"></script><script>
+<script src="gallery.js?v=3"></script><script src="orbit.js?v=3"></script><script src="chronicle.js?v=3"></script>
+<script src="postcard.js?v=3"></script><script src="cosmos.js?v=3"></script><script src="pilot.js?v=3"></script>
+<script src="Build/{{{ LOADER_FILENAME }}}?v=3"></script><script>
 createUnityInstance(document.querySelector("canvas"),{
  dataUrl:"Build/{{{ DATA_FILENAME }}}",frameworkUrl:"Build/{{{ FRAMEWORK_FILENAME }}}",codeUrl:"Build/{{{ CODE_FILENAME }}}",
- streamingAssetsUrl:"StreamingAssets",companyName:"Sakanavvv",productName:"Orbit Museum",productVersion:"2.0",devicePixelRatio:Math.min(1.65,devicePixelRatio),webglContextAttributes:{alpha:false,antialias:true,preserveDrawingBuffer:true}
+ streamingAssetsUrl:"StreamingAssets",companyName:"Sakanavvv",productName:"Orbit Museum",productVersion:"3.0",devicePixelRatio:Math.min(1.35,devicePixelRatio),webglContextAttributes:{alpha:false,antialias:true,preserveDrawingBuffer:false}
 },v=>{document.querySelector('progress').value=v;document.querySelector('#percent').textContent='正在载入太阳系　'+Math.floor(100*v)+'%'}).then(x=>{window.player=x;startTour()}).catch(e=>{document.querySelector('#percent').textContent="加载失败，请使用支持 WebGL 2 的浏览器刷新页面。";console.error(e)})
 </script></body></html>

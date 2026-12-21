@@ -10,7 +10,17 @@ public class Gallery:MonoBehaviour {
     #endif
     Camera lens;
     Orrery cosmos;
-    bool space;
+    bool space,flying,visiting;
+    Cruise pilot;
+    PlanetHall pavilion;
+    float sampleAt,poseAt;
+    #if UNITY_WEBGL && !UNITY_EDITOR
+    [DllImport("__Internal")]static extern void FlightMemory(int collections,float heap,float used);
+    #endif
+    public void Helm(int v){if(flying)pilot.Helm(v);}
+    public void Navigate(int id){if(flying)pilot.SetTarget(id);}
+    public void Command(int id){if(flying)pilot.Command(id);}
+    public void Operate(int id){if(visiting)pavilion.Action(id);}
     public void Scene(int id){cosmos?.Select(id);}
     public void Rate(float value){if(cosmos!=null){if(value<0)cosmos.days=0;else cosmos.speed=value;}}
     public void Flip(int mode){if(cosmos!=null)cosmos.flipped=mode==1;}
@@ -48,15 +58,24 @@ public class Gallery:MonoBehaviour {
         SetHall(2);
     }
     public void SetHall(int mode){
-        space=mode==2;
-        if(space&&cosmos==null)cosmos=new Orrery(lens,Project);
-        if(cosmos!=null)cosmos.root.SetActive(space);
-        if(space){
-            if(moon!=null)moon.house.gameObject.SetActive(false);
-            if(mars!=null)mars.house.gameObject.SetActive(false);
-            stick=Vector2.zero;return;
+        space=mode==2;flying=mode==3;visiting=mode>=10;
+        stick=Vector2.zero;
+        if(cosmos==null)cosmos=new Orrery(lens,Project);
+        cosmos.root.SetActive(space);
+        if(pilot!=null)pilot.root.SetActive(flying);
+        if(pavilion!=null)pavilion.root.SetActive(visiting);
+        if(moon!=null)moon.house.gameObject.SetActive(mode==1);
+        if(mars!=null)mars.house.gameObject.SetActive(mode==0);
+        if(space)return;
+        if(flying){
+            if(pilot==null)pilot=new Cruise(lens,cosmos);
+            pilot.Resume();return;
         }
         lens.farClipPlane=72;lens.nearClipPlane=.045f;
+        if(visiting){
+            if(pavilion==null)pavilion=new PlanetHall(lens,Project,cosmos.GetMaterial);
+            pavilion.Open(mode-10);focus=0;return;
+        }
         lunar=mode==1;
         if(lunar && moon==null){
             moon=new Hall(true);
@@ -99,6 +118,7 @@ public class Gallery:MonoBehaviour {
     public void Altitude(float meters){requested=Clamp(meters,0,24)*.05f;}
     public void Focus(int id){
         stick=Vector2.zero;
+        if(visiting){focus=Max(0,id);pavilion.Focus(id);return;}
         drive=split=false;earthside=Quaternion.identity;
         if(id==-1){ // Close a detail view at a safe standing point facing the exhibit.
             if(focus>0) {
@@ -139,13 +159,15 @@ public class Gallery:MonoBehaviour {
             case 4:person=P(.7f,2.24f,3.2f);break;
         }
     }
-    public void Move(string v){stick=Pair(v);}
+    public void Walk(int v){stick=new Vector2(v/3-1,v%3-1);if(visiting)pavilion.Move(stick);}
     static Vector2 Pair(string s){
         string[] f=s.Split(',');
         return new Vector2(float.Parse(f[0],CultureInfo.InvariantCulture),float.Parse(f[1],CultureInfo.InvariantCulture));
     }
-    public void Pan(string v){
-        var d=Pair(v);
+    public void Nudge(int pair){Drag(new Vector2(pair/4096-2048,pair%4096-2048)*.25f);}
+    void Drag(Vector2 d){
+        if(flying){pilot.Drag(d);return;}
+        if(visiting){pavilion.Drag(d);return;}
         if(space){cosmos.Drag(d);return;}
         if(lunar&&focus==3){
             earthside=Quaternion.Euler(d.y*.24f,-d.x*.24f,0)*earthside;
@@ -154,6 +176,8 @@ public class Gallery:MonoBehaviour {
         else {heading-=d.x*.16f;pitch=Clamp(pitch-d.y*.16f,-67,63);}
     }
     public void Zoom(float v){
+        if(flying){pilot.Zoom(v);return;}
+        if(visiting){pavilion.Zoom(v);return;}
         if(space){cosmos.Zoom(v);return;}
         if(lunar){
             if(focus==1)dist=Clamp(dist+.012f*v,5.7f,16);
@@ -177,8 +201,31 @@ public class Gallery:MonoBehaviour {
     }
     void Update(){
         float dt=Min(Time.unscaledDeltaTime,.065f);
-        #if !UNITY_WEBGL || UNITY_EDITOR
+        #if UNITY_WEBGL && !UNITY_EDITOR
+        if(Time.unscaledTime>=sampleAt){
+            sampleAt=Time.unscaledTime+1;
+            FlightMemory(System.GC.CollectionCount(0),UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong()/1048576f,UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong()/1048576f);
+        }
+        #else
         if(Input.GetKeyDown(KeyCode.BackQuote))SetHall(2);
+        if(Input.GetKeyDown(KeyCode.F))SetHall(3);
+        if(Input.GetKeyDown(KeyCode.P))SetHall(17);
+        if(flying){
+            int mask=(Input.GetKey(KeyCode.W)?1:0)|(Input.GetKey(KeyCode.S)?2:0)|(Input.GetKey(KeyCode.A)?4:0)|(Input.GetKey(KeyCode.D)?8:0)|(Input.GetKey(KeyCode.UpArrow)?16:0)|(Input.GetKey(KeyCode.DownArrow)?32:0)|(Input.GetKey(KeyCode.LeftShift)?64:0)|(Input.GetKey(KeyCode.Space)?128:0);
+            Helm(mask);
+            for(int k=0;k<10;k++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha0+k)))Navigate(k);
+            if(Input.GetKeyDown(KeyCode.X))Navigate(10);
+            if(Input.GetKeyDown(KeyCode.G))Command(1);
+            if(Input.GetKeyDown(KeyCode.R))Command(3);
+            if(Input.GetMouseButton(0))Drag(new Vector2(Input.GetAxisRaw("Mouse X")*7,-Input.GetAxisRaw("Mouse Y")*7));
+            pilot.Tick(dt);return;
+        }
+        if(visiting){
+            pavilion.Move(new Vector2(Input.GetAxisRaw("Horizontal"),Input.GetAxisRaw("Vertical")));
+            for(int k=0;k<4;k++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha0+k)))Focus(k);
+            if(Input.GetMouseButton(0))Drag(new Vector2(Input.GetAxisRaw("Mouse X")*7,-Input.GetAxisRaw("Mouse Y")*7));
+            Zoom(-Input.mouseScrollDelta.y*60);pavilion.Tick(dt);return;
+        }
         if(space){
             if(Input.GetKeyDown(KeyCode.Tab))SetHall(1);
             if(Input.GetKeyDown(KeyCode.Escape))Scene(-1);
@@ -191,15 +238,23 @@ public class Gallery:MonoBehaviour {
         if(Input.GetKeyDown(KeyCode.Tab))SetHall(lunar?0:2);
         if(Input.GetKeyDown(KeyCode.Space)){if(lunar&&focus==1)split=!split;if(lunar&&focus==2)drive=!drive;}
         for(int k=0;k<(lunar?5:6);k++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha0+k)))Focus(k);
-        if(Input.GetMouseButton(0))Pan((Input.GetAxisRaw("Mouse X")*7).ToString(CultureInfo.InvariantCulture)+","+(-Input.GetAxisRaw("Mouse Y")*7).ToString(CultureInfo.InvariantCulture));
+        if(Input.GetMouseButton(0))Drag(new Vector2(Input.GetAxisRaw("Mouse X")*7,-Input.GetAxisRaw("Mouse Y")*7));
         stick=new Vector2(Input.GetAxisRaw("Horizontal"),Input.GetAxisRaw("Vertical"));
         Zoom(-Input.mouseScrollDelta.y*60);
         }
         #endif
+        if(flying){pilot.Tick(dt);return;}
+        if(visiting){
+            pavilion.Tick(dt);
+            #if UNITY_WEBGL && !UNITY_EDITOR
+            if(Time.unscaledTime>=poseAt){poseAt=Time.unscaledTime+.12f;MuseumPosition(transform.position.x,transform.position.z,0,transform.eulerAngles.y,focus);}
+            #endif
+            return;
+        }
         if(space){
             cosmos.Update(dt);
             #if UNITY_WEBGL && !UNITY_EDITOR
-            MuseumPosition((float)cosmos.days,0,0,0,100+cosmos.shot);
+            if(Time.unscaledTime>=poseAt){poseAt=Time.unscaledTime+.09f;MuseumPosition((float)cosmos.days,0,0,0,100+cosmos.shot);}
             #endif
             return;
         }
@@ -287,7 +342,7 @@ public class Gallery:MonoBehaviour {
         }
         if(focus==0)Pin(5,Descent.Table+Vector3.up*3.17f);
         }
-        MuseumPosition(transform.position.x,transform.position.z,height,transform.eulerAngles.y,focus);
+        if(Time.unscaledTime>=poseAt){poseAt=Time.unscaledTime+.07f;MuseumPosition(transform.position.x,transform.position.z,height,transform.eulerAngles.y,focus);}
         #endif
     }
     float headingExtra,pitchExtra;

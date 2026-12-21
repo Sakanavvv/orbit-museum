@@ -46,13 +46,26 @@ async function visit(browser, mobile) {
     await visible(button + '.on')
     await focus(i)
   }
+  async function openHall(name) {
+    await click('#uTop #halls')
+    await click('[data-hall="' + (name === 'moon' ? 4 : 5) + '"]')
+    await checkHall(name)
+  }
   async function checkHall(name) {
-    await visible('#' + name + 'Hall[aria-pressed="true"]')
+    // A hall switch can leave the previous HUD visible until its replacement loads.
+    await p.waitForSelector('#hud.ready', { timeout: 90000 })
+    await p.waitForFunction(label => document.querySelector('#hud nav [data-view="1"]')
+      ?.textContent.includes(label), name === 'moon' ? '登月舱' : '毅力号', { timeout: 90000 })
     await focus(0)
     assert.equal(new URL(p.url()).hash, '#' + name)
     assert.equal(await p.locator('#hud nav [data-view]').count(), name === 'moon' ? 5 : 6)
     // Wait for a Unity pose from the new hall, not just the new navigation labels.
     await p.waitForFunction(moon => moon ? position.z < -12 : position.z > -10, name === 'moon')
+    await visible('#timeline')
+    await visible('#map')
+    await click('#uTop #uHelp')
+    await visible('#modal[open] h2')
+    await closeModal()
     log(name, await p.evaluate(() => position))
   }
   async function walk() {
@@ -194,8 +207,7 @@ async function visit(browser, mobile) {
     await focus(0)
   }
   async function marsTour() {
-    await click('#marsHall')
-    await checkHall('mars')
+    await openHall('mars')
     await walk()
     await tab(1)
     await click('#detail [data-part="11"]')
@@ -232,8 +244,7 @@ async function visit(browser, mobile) {
     await visible('#chronicle[open] [data-mission="perseverance"][aria-current]')
     await closeTimeline()
     await focus(5)
-    await click('#moonHall')
-    await checkHall('moon')
+    await openHall('moon')
   }
   async function phoneTour() {
     await checkHall('mars')
@@ -241,8 +252,7 @@ async function visit(browser, mobile) {
     await tab(5)
     await click('#detail [data-step="1"]')
     await visible('#detail [data-step="1"].on')
-    await click('#moonHall')
-    await checkHall('moon')
+    await openHall('moon')
     await shot('moon-entrance')
     await tab(1)
     await click('#separate')
@@ -263,7 +273,6 @@ async function visit(browser, mobile) {
 
   try {
     await p.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 60000 })
-    await p.waitForSelector('#hud.ready', { timeout: 90000 })
     if (mobile) await phoneTour()
     else {
       await moonTour()

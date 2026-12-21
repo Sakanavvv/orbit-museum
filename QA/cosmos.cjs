@@ -49,7 +49,7 @@ async function visit(browser, mobile) {
   }
 
   async function solarSystem() {
-    await click('#explore')
+    await click('#uTop #explore')
     await visible('#orbits')
     await checkIndices('button[data-body]', 'data-body', names.length)
     if (!mobile) await shot('system')
@@ -59,6 +59,7 @@ async function visit(browser, mobile) {
       await p.waitForFunction(name => document.querySelector('#bodyName')?.textContent
         .replace(/\s/g, '').includes(name), names[i])
       await visible('#backMap')
+      await visible('#planetCard [data-room="' + i + '"]')
       if (i === 7) await shot('saturn')
       await click('#backMap')
       await visible('#orbits')
@@ -72,15 +73,18 @@ async function visit(browser, mobile) {
       return text && text !== value
     }, before)
     log('orbit clock', before, '→', await p.locator('#elapsed').innerText())
-    await click('#origin')
+    await click('#uTop #origin')
     await visible('#cover')
   }
 
   async function voyage() {
-    await click('#beginStory')
+    await click('#uTop #beginStory')
     await checkIndices('[data-chapter]', 'data-chapter', 8)
     for (const i of mobile ? [5, 6, 7] : [1, 2, 3, 4, 5, 6, 7]) {
-      await click('[data-chapter="' + i + '"]')
+      const chapter = '[data-chapter="' + i + '"]'
+      await click(chapter)
+      // The Voyager and Golden Record models load on first use.
+      await visible(chapter + '.selected', 90000)
       if (i === 5) {
         if (!mobile) await shot('voyager')
       } else if (i === 6) {
@@ -98,6 +102,7 @@ async function visit(browser, mobile) {
         assert.ok(!voice.muted && voice.volume > 0, 'Mandarin track is silent')
         log('Mandarin', voice)
       } else if (i === 7) {
+        await visible('#pale img')
         if (!mobile) await shot('pale-blue-dot')
       } else {
         await settle()
@@ -106,7 +111,7 @@ async function visit(browser, mobile) {
   }
 
   async function postcard() {
-    await click('#letter')
+    await click('#uTop #letter')
     const greeting = '你好，远方的朋友。我们来自一颗蓝色的星球。'
     await p.locator('#message').fill(greeting)
     assert.equal(await p.locator('#message').inputValue(), greeting)
@@ -128,20 +133,22 @@ async function visit(browser, mobile) {
     assert.equal(png.readUInt32BE(20), 1000, 'Postcard height')
     assert.equal(png.toString('ascii', png.length - 8, png.length - 4), 'IEND', 'Incomplete PNG')
     log(card, png.length, 'bytes')
-    await click('#origin')
+    await click('#uTop #origin')
     await visible('#cover')
   }
 
   async function hall(id, landmark) {
-    await click(id)
+    await click('#uTop #halls')
+    await click('[data-hall="' + id + '"]')
+    await visible('#hud.ready', 90000)
     await gone('#universe.active')
-    await visible('#toSpace')
     await p.waitForFunction(name => document.querySelector('#hud nav [data-view="1"]')
-      ?.textContent.includes(name), landmark)
+      ?.textContent.includes(name), landmark, { timeout: 90000 })
     await settle()
-    await click('#toSpace')
+    await click('#uTop #explore')
     await visible('#universe.active')
-    await visible('#explore')
+    await visible('#orbits')
+    assert.equal(new URL(p.url()).hash, '#system')
     log('round trip', id)
   }
 
@@ -149,12 +156,14 @@ async function visit(browser, mobile) {
     await p.goto(base.href, { waitUntil: 'domcontentloaded', timeout: 60000 })
     await visible('#universe.active', 120000)
     await visible('#cover')
+    for (const id of ['origin', 'beginStory', 'explore', 'fly', 'halls', 'letter', 'music', 'uHelp', 'uFull'])
+      assert.equal(await p.locator('#uTop #' + id).count(), 1, id)
     await shot('cover')
     await solarSystem()
     await voyage()
     await postcard()
-    await hall('#enterMoon', '登月舱')
-    await hall('#enterMars', '毅力号')
+    await hall(4, '登月舱')
+    await hall(5, '毅力号')
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), viewport.width)
     assert.deepEqual(errors, [])
     log('PASS', base.href)

@@ -37,7 +37,7 @@ blender --factory-startup --background --python-exit-code 1 -P build.py
 python3 verify.py
 ```
 
-脚本只更新 `Assets/Resources/Cosmos/voyager.bytes` 和 `Assets/Resources/Cosmos/record.bytes`。验证程序检查贴图头、顶点、索引范围、法线、纹理坐标、部件与包围盒。
+脚本只更新 `Assets/OrbitData/voyager.bytes` 和 `Assets/OrbitData/record.bytes`。验证程序检查贴图头、顶点、索引范围、法线、纹理坐标、部件与包围盒。
 
 ### 原件 SHA-256
 

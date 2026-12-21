@@ -28,23 +28,31 @@ const story=[
  [12,'1990.02.14　·　旅行者 1 号','回望','暗淡蓝点','离太阳约 60 亿千米时，旅行者 1 号把相机转向身后。在一束散射的阳光里，地球只占了小小一点。','那些录下问候的人，还有此刻听见它们的你，都住在这里。',refs.dot]
 ]
 branch.innerHTML=`
-<div id="uTop">
+<div id="uTop" hidden>
 <button id="origin" aria-label="星迹序厅">${mark}<span>星 迹<small>ORBIT</small></span></button>
-<div class="uLinks"><button id="beginStory">文明之旅</button><button id="explore">太阳系</button><button id="enterMoon">月球馆</button><button id="enterMars">火星馆</button><button id="letter">星际寄信</button></div>
+<div class="uLinks"><button id="beginStory">文明之旅</button><button id="explore">太阳系</button><button id="fly">自由驾驶</button><button id="halls">探索馆</button><button id="letter">星际寄信</button></div>
 <div class="uTools"><button id="music" aria-label="配乐开关" aria-pressed="false"><i><b></b><b></b><b></b><b></b></i><span>配乐</span></button><button id="uHelp" aria-label="展览说明">${icon('info')}</button><button id="uFull" aria-label="全屏">${icon('full')}</button></div>
 </div>
 <div id="station"></div>
 <div id="curtain"></div>
 <div class="uFoot"><span id="legend"></span><span id="rightHint"></span></div>
 <audio id="earthVoice" preload="none"></audio>`
+document.body.append($('uTop'))
 let mode='',section=0,selected=0,turnOver=false,speed=0,playing=null,schedule=null,transit=null
 const station=$('station'),audio=$('earthVoice'), assets='StreamingAssets/Stars/'
 const readJSON=async path=>{const v=await fetch(path);if(!v.ok)throw Error(path);return v.json()}
-let worlds=[],sounds={},backTo='system'
+let worlds=[],sounds={}
 const data=readJSON('StreamingAssets/system.json').then(x=>{worlds=x}).catch(()=>{})
 readJSON(assets+'sounds.json').then(x=>{sounds=x}).catch(()=>{})
 // A quiet generative score. No external audio or microphone is used for the score.
-let ctx=null,bus=null,bar=0,musicTimer=null
+let ctx=null,bus=null,bar=0,musicTimer=null,engine,level
+// One continuous synthesizer follows thrust while the visitor has opted into music.
+window.engineTone=v=>{
+ if(!engine)return
+ const drive=Math.min(Math.abs(v)/260,1)
+ engine.frequency.setTargetAtTime(49+drive*47,ctx.currentTime,.22)
+ level.gain.setTargetAtTime(drive*.091,ctx.currentTime,.34)
+}
 function tone(hz,t,len,amp,type='sine'){
  const osc=ctx.createOscillator(),env=ctx.createGain()
  osc.type=type;osc.frequency.value=hz;osc.connect(env);env.connect(bus)
@@ -56,11 +64,15 @@ function score(){
  chord.forEach((note,j)=>{let f=440*2**((note-69)/12);tone(f,ctx.currentTime+j*.185,9.5-j*.4,.063-j*.006)
  if(j>2)tone(f*2.001,ctx.currentTime+(j-3)*2.2+.8,4,.023)})
 }
-function loudness(){if(ctx&&bus)bus.gain.setTargetAtTime(!musicTimer||!inSpace||document.hidden?0:(audio.paused&&!modal.open ? .64 : .09),ctx.currentTime,.25)}
+function loudness(){if(ctx&&bus)bus.gain.setTargetAtTime(!musicTimer||document.hidden?0:(audio.paused&&!modal.open&&!voice ? .64 : .09),ctx.currentTime,.25)}
 function toggleMusic(){
  if(!window.AudioContext)return notifySpace('此浏览器无法生成配乐')
  try{
- if(!ctx){ctx=new AudioContext();bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination)}
+ if(!ctx){ctx=new AudioContext();bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination)
+ engine=ctx.createOscillator();engine.type='triangle';level=ctx.createGain();level.gain.value=0
+ engine.connect(level);level.connect(bus);engine.start()
+ if(flying)window.engineTone(telemetry.speed)
+ }
  ctx.resume()
  if(musicTimer){clearInterval(musicTimer);musicTimer=null}
  else{score();musicTimer=setInterval(score,5800)}
@@ -90,7 +102,7 @@ window.leaveOrbit=()=>{
  halt();inSpace=false;branch.classList.remove('active');hud.hidden=false;station.replaceChildren();mode='';loudness()
 }
 function enter(next,code,hash){
- halt();view=0
+ halt();switchDeck(next);view=0
  if(!inSpace){send('SetHall',2);inSpace=true}
  hud.hidden=true;branch.classList.add('active');loudness()
  document.body.classList.remove('lunar')
@@ -110,7 +122,7 @@ function cover(){
  station.innerHTML=`<section id="cover" class="uPanel"><div class="overline"><i></i> A CALL FROM EARTH</div>
  <h1>文明的呼唤</h1>
  <p>如果有一天，远方听见了地球，<br>你希望他们先听见什么？</p>
- <div class="uActions"><button class="gold" data-do="story">开启旅程 <span>→</span></button><button class="glass" data-do="system">自由探索太阳系</button></div></section>
+ <div class="uActions"><button class="gold" data-do="story">开启旅程 <span>→</span></button><button class="glass" data-fly="launch">驾驶飞船　↗</button></div></section>
  <div id="homeBadge"><b>01</b><i></i>08　 /　从仰望到回望</div>`
  $('legend').textContent='地球　/　第三颗行星'
  $('rightHint').textContent='拖动星球 · 旋转视角'
@@ -118,10 +130,13 @@ function cover(){
 const pins=[]
 window.placeWorld=(id,x,y,r)=>{
  if(mode!=='system'||!pins[id])return
- const b=pins[id],radius=r/Math.min(1.65,devicePixelRatio)
- b.hidden=x<.018||x>.982||y<.11||y>.86
+ const b=pins[id],radius=r/Math.min(1.35,devicePixelRatio)
+ const hide=x<.018||x>.982||y<.11||y>.86
+ if(b.hidden!==hide)b.hidden=hide
  if(b.hidden)return
- b.style.left=x*100+'%';b.style.top=y*100+'%'
+ let px=Math.round(x*innerWidth),py=Math.round(y*innerHeight)
+ if(b.px===px&&b.py===py&&b.radius===Math.round(radius))return
+ b.px=px;b.py=py;b.radius=Math.round(radius);b.style.left=px+'px';b.style.top=py+'px'
  b.style.setProperty('--r',radius+'px')
  b.style.setProperty('--d',Math.max(28,Math.min(180,2.2*radius))+'px')
  b.classList.toggle('high',id===3||id===1||y>.69&&id!==4)
@@ -137,7 +152,7 @@ function system(){
  <div id="clockControl"><span id="elapsed">+0 天</span><div>${[[0,'暂停'],[1,'1 天'],[30,'30 天'],[365,'1 年']].map(([r,x])=>`<button data-rate="${r}" id="rate${r}">${x}</button>`).join('')}<button data-do="reset" title="重置时间和视角">↺</button></div><small>每秒推进的模拟时间</small></div>
  <div id="starsPick">${subjects.map((s,j)=>`<button class="bodyHit" aria-label="查看${s}" data-pick="${j}" hidden><span>${s}</span></button>`).join('')}</div>
  <div class="planetRail">${subjects.map((s,i)=>`<button data-body="${i}"><i class="disc d${i}"></i>${s}</button>`).join('')}</div></div>`
- pins.length=0;pins.push(...station.querySelectorAll('[data-pick]'));setRate(speed)
+ position.days=NaN;pins.length=0;pins.push(...station.querySelectorAll('[data-pick]'));setRate(speed)
  $('legend').textContent='轨道间距已压缩，星体已放大 · 位置示意'
  $('rightHint').textContent='拖动环绕　/　滚轮缩放　/　点击星体'
 }
@@ -157,13 +172,14 @@ function planet(n){
  <div class="metrics">${facts.map(([k,v,u])=>`<div><small>${k}</small><b>${v} <em>${u}</em></b></div>`).join('')}</div>
  <h2>${a.tagline}</h2><p>${a.story}</p><div class="uLog"><h3>${a.eventYear}　 ·　 ${a.eventName}</h3><p>${a.eventText}</p></div>
  <div class="uSources">${link(a.source,'天体资料')}　${link(a.missionSource,'探测记录')}${clip?'　'+link(clip.url,'声音档案'):''}</div>
- <div class="uActions">${clip?audioButton(clip.src,clip.label):''}${n===4||n===5?`<button class="gold" data-room="${n}">进入${a.cn}馆 →</button>`:''}<button class="glass" data-pick="${(n+1)%10}">${subjects[(n+1)%10]} →</button></div></section>`
+ <div class="uActions"><button class="gold" data-room="${n}">进入${a.cn}馆</button><button class="glass" data-fly="${n}">飞往${a.cn} ↗</button>${clip?audioButton(clip.src,clip.label):''}</div></section>`
  $('legend').textContent='◂　方向键切换天体　▸'
  $('rightHint').textContent=clip?'声音 · '+clip.credit:'拖动旋转　/　滚轮缩放'
 }
 
 let auto=false
 function chapter(n){
+ if((n===5||n===6)&&!partsGate(n===5?'voyager':'record',()=>chapter(n)))return
  section=n
  const [shot,date,slug,title,text,tail,ref]=story[n]
  enter('story',shot,'story-'+(n+1))
@@ -246,7 +262,7 @@ function transmit(){
 }
 function help(){
  stopAuto();audio.pause()
- dialog('文明的呼唤',`<h3>一段八章的旅行</h3><p>从木星的四颗卫星出发，跟随旅行者号走向远方。点击章节、用方向键翻页，或开启自动播放。第七章可翻看唱片护盖，听六种语言的问候。右上角可开关原创环境配乐。</p><h3>太阳系怎么逛</h3><p>拖动旋转，滚轮或双指缩放。点天体或底部名称进入近景。在全景中切换每秒推进的时间，重置键恢复初始视角与时间。轨道为压缩的圆形示意，星体大小已放大，初始角度为展陈布局。公转采用各自周期，自转、光照与卫星运动仅作展示。</p><h3>从地球发声</h3><p>最后一站可以模拟写信，看看单程光时，并下载一张明信片。问候只在此页面处理，刷新后消失。</p>
+ dialog('文明的呼唤',`<h3>一段八章的旅行</h3><p>从木星的四颗卫星出发，跟随旅行者号走向远方。点击章节、用方向键翻页，或开启自动播放。第七章可翻看唱片护盖，听六种语言的问候。右上角可开关原创环境配乐。</p><h3>太阳系怎么逛</h3><p>拖动旋转，滚轮或双指缩放。点天体或底部名称进入近景。每颗星都可以进入探索馆，或选择飞船前往。在全景中切换每秒推进的时间，重置键恢复初始视角与时间。轨道为压缩的圆形示意，星体大小已放大，初始角度为展陈布局。公转采用各自周期，自转、光照与卫星运动仅作展示。</p><h3>从地球发声</h3><p>最后一站可以模拟写信，看看单程光时，并下载一张明信片。问候只在此页面处理，刷新后消失。</p>
  <h3>资料与署名</h3><p>${link(refs.gold,'旅行者金唱片')} · ${link(refs.dot,'暗淡蓝点')} · NASA / JPL-Caltech<br>旅行者号模型　NASA / Michael D. Carbajal<br>月球贴图　NASA / GSFC / Arizona State University<br>太阳系贴图　${link('https://www.solarsystemscope.com/textures/','Solar System Scope')}　${link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}，银河图已缩小与重编码。<br>${link('https://github.com/Sakanavvv/orbit-museum','完整资料与项目源码')}</p>
  <small>独立科普展览　Sakanavvv　/　Unity Web</small>`)
 }
@@ -267,28 +283,31 @@ branch.addEventListener('click',e=>{
  if(d.do)run(d.do)
  if(d.chapter!=null){stopAuto();chapter(+d.chapter)}
  if(d.pick!=null||d.body!=null)planet(+(d.pick??d.body))
- if(d.room)visitRoom(d.room==='4')
+ if(d.room!=null)openHall(+d.room)
+ if(d.fly!=null)takeOff(d.fly)
  if(d.dest!=null)selectDestination(+d.dest)
  if(d.rate!=null)setRate(+d.rate)
  if(d.photo){stopAuto();dialog('海盗 1 号 · 1976 年 7 月 21 日','<img src="StreamingAssets/Journey/viking.jpg" alt="海盗一号拍摄的第一张火星彩照"><small>NASA / JPL　'+link(home+'resource/first-color-image-from-viking-lander-1/')+'</small>',true)}
  if(d.film){stopAuto();lunarMedia('film');loudness();modal.addEventListener('close',loudness,{once:true})}
  if(d.sound){stopAuto();playSound(d.sound,el)}
 })
-function visitRoom(moon){
- backTo=mode==='story'?'story-'+(section+1):mode==='planet'?'planet-'+selected:'system'
- changeHall(moon)
-}
 $('origin').onclick=()=>run('home')
 $('beginStory').onclick=()=>run('story')
 $('explore').onclick=()=>run('system')
 $('letter').onclick=()=>run('letter')
-$('enterMoon').onclick=()=>visitRoom(true)
-$('enterMars').onclick=()=>visitRoom(false)
-$('uFull').onclick=()=>$('full').click()
-$('uHelp').onclick=help
-$('toSpace').onclick=()=>route(backTo)
-$('toSpace').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();route(backTo)}}
+$('fly').onclick=()=>takeOff()
+$('halls').onclick=()=>hallMenu()
+$('uFull').onclick=fullScreen
+$('uHelp').onclick=()=>flying?pilotHelp():inSpace?help():walkID>=0?pavilionHelp():hallHelp()
+window.spacePage=hash=>route(hash)
+window.depart=()=>{
+ halt();stopAuto();view=0;station.replaceChildren();mode='flight'
+ branch.classList.remove('active');hud.hidden=true;inSpace=true;loudness()
+}
 function route(hash){
+ if(/^flight(-([0-9]|10))?$/.test(hash)){takeOff(hash.split('-')[1]);return}
+ if(/^hall-[0-9]$/.test(hash)){openHall(+hash.slice(-1));return}
+ if(hash==='halls'){if(!mode&&inSpace)system();hallMenu();return}
  if(hash==='moon'||hash==='mars'){changeHall(hash==='moon');return}
  if(/^story-[1-8]$/.test(hash)){stopAuto();chapter(+hash.slice(-1)-1)}
  else if(/^planet-[0-9]$/.test(hash))planet(+hash.slice(-1))
@@ -299,7 +318,7 @@ window.orbitRoute=()=>{const hash=location.hash.slice(1)
  else route(hash)
 }
 window.addEventListener('keydown',e=>{
- if(!ready||!inSpace||modal.open||e.target.tagName==='TEXTAREA'||e.altKey||e.metaKey||e.ctrlKey)return
+ if(!ready||!inSpace||flying||modal.open||job.open||e.target.tagName==='TEXTAREA'||e.altKey||e.metaKey||e.ctrlKey)return
  if(e.key==='Escape'){run(mode==='planet'?'system':'home');return}
  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
  const delta=e.key==='ArrowLeft'?-1:1

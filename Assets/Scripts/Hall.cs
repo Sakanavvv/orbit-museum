@@ -44,10 +44,12 @@ public sealed partial class Hall {
     void Loop(Material m,float x,float y,float z,float r,float w,float h,int count=96){
         for(int i=0;i<count;i++){float a=i*2*PI/count;Box(m,x+Sin(a)*r,y,z+Cos(a)*r,2*r*Tan(PI/count)+.007f,h,w,a*Rad2Deg);}
     }
+    static readonly Dictionary<string,Texture2D> library=new Dictionary<string,Texture2D>();
     public static Texture2D Encoded(string id){
+        if(library.TryGetValue(id,out Texture2D existing))return existing;
         var image=new Texture2D(2,2,TextureFormat.RGB24,true);
-        image.LoadImage(Resources.Load<TextAsset>(id).bytes,true); image.wrapMode=TextureWrapMode.Clamp;
-        image.anisoLevel=3;image.filterMode=FilterMode.Trilinear;return image;
+        image.LoadImage(OrbitData.Image(id),true); image.wrapMode=TextureWrapMode.Clamp;
+        image.anisoLevel=3;image.filterMode=FilterMode.Trilinear;library.Add(id,image);return image;
     }
     void Label(string id,Vector3 p,float w,float yaw=0,bool frame=false, float pitch=0) {
         var image=id.Contains("/") ? Encoded(id): Encoded("Text/"+id);

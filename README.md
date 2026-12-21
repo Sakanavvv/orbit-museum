@@ -2,9 +2,37 @@
 
 **如果有一天，远方听见了地球，你希望他们先听见什么？**
 
-[开启旅程](https://sakanavvv.github.io/orbit-museum/)　·　[自由探索太阳系](https://sakanavvv.github.io/orbit-museum/#system)　·　[聆听金唱片](https://sakanavvv.github.io/orbit-museum/#story-7)　·　[寄一张星际明信片](https://sakanavvv.github.io/orbit-museum/#letter)　·　[策划与技术说明](Design/文明的呼唤.md)
+[驾驶远帆号](https://sakanavvv.github.io/orbit-museum/#flight)　·　[十座探索馆](https://sakanavvv.github.io/orbit-museum/#halls)　·　[开启旅程](https://sakanavvv.github.io/orbit-museum/)　·　[自由探索太阳系](https://sakanavvv.github.io/orbit-museum/#system)　·　[聆听金唱片](https://sakanavvv.github.io/orbit-museum/#story-7)　·　[寄一张星际明信片](https://sakanavvv.github.io/orbit-museum/#letter)　·　[策划与技术说明](Design/文明的呼唤.md)
 
-![在地球的晨昏线上启程](Previews/desk-cosmos-cover.jpg)
+[![在晨昏线上驾驶远帆号](Previews/desk-flight-departure.jpg)](https://sakanavvv.github.io/orbit-museum/#flight)
+
+## 从地球出发，最后回头看一眼
+
+[飞往土星](https://sakanavvv.github.io/orbit-museum/#flight-7)　·　[飞出太阳系](https://sakanavvv.github.io/orbit-museum/#flight-10)　·　[飞行设计与性能记录](Design/远帆号.md)　·　[经典版](https://sakanavvv.github.io/orbit-museum/classic/)
+
+1. 点击下方的星名选择航向，拖动对准金色标记，按 W 推进。A / D 转向，↑ / ↓ 俯仰，S 减速或倒飞，Shift 加速，空格刹车。按 C 切换舷窗与追尾镜头，H 隐藏或恢复界面。触屏可按住推进同时拖动转向。
+2. 按 G 或点击「自动领航」。沿途可以随时接管。靠近行星后，点馆名走进展厅。再点「自由驾驶」回到同一航位。
+3. 点「飞出太阳系」，到达后按 R 或「回望地球」。等视线慢慢转过来，找到蓝点，再打开旅行者 1 号的历史照片。
+
+| 飞越土星 | 从星际空间回望 |
+| --- | --- |
+| ![飞越土星的光环](Previews/desk-flight-arrival-7.jpg) | ![星际回望](Previews/desk-flight-home.jpg) |
+
+飞行使用固定星位、压缩距离和演示速度。航线、星际边界和回望动画用于叙事。太阳系全景另有按公转周期推进的时钟。两种模式均不提供真实导航。
+
+## 十座探索馆
+
+[太阳](https://sakanavvv.github.io/orbit-museum/#hall-0)　·　[水星](https://sakanavvv.github.io/orbit-museum/#hall-1)　·　[金星](https://sakanavvv.github.io/orbit-museum/#hall-2)　·　[地球](https://sakanavvv.github.io/orbit-museum/#hall-3)　·　[月球](https://sakanavvv.github.io/orbit-museum/#moon)　·　[火星](https://sakanavvv.github.io/orbit-museum/#mars)　·　[木星](https://sakanavvv.github.io/orbit-museum/#hall-6)　·　[土星](https://sakanavvv.github.io/orbit-museum/#hall-7)　·　[天王星](https://sakanavvv.github.io/orbit-museum/#hall-8)　·　[海王星](https://sakanavvv.github.io/orbit-museum/#hall-9)
+
+月球和火星保留原来的任务展馆。其余八馆共享一座可步行的观测厅，每馆有不同的星球、原理模型与探测展品。可以放大金星雷达、点燃木卫一的火山，或让惠更斯号展开降落伞。每件都有中文展签、操作说明、朗读和来源。[24 件展品与资料](Design/八馆展陈.md)
+
+| 土星馆 | 惠更斯号的降落伞 |
+| --- | --- |
+| ![漫游土星馆](Previews/desk-pavilion-saturn-walk.jpg) | ![开伞演示](Previews/desk-pavilion-saturn-3.jpg) |
+
+## 文明的呼唤
+
+![地球的晨昏线](Previews/desk-cosmos-cover.jpg)
 
 一段八章的 Unity Web 交互叙事。从伽利略记录木星旁的四粒光点出发，跟随人类第一次把声音送进轨道，去月球和火星走一走，再追上带着金唱片离去的旅行者号。最后，在一张从远方传回来的照片上找一找地球。
 
@@ -40,7 +68,7 @@
 ## 第一次来，可以这样逛
 
 1. **登月舱**　点舷梯和乘员舱，按「两级分离」，然后打开「鹰号归来」对照实拍。换到「月球车」可以启动轮组，观察天线和车载摄像机。
-2. **探测史**　用右上角年表浏览 21 条月球记录与 14 条火星记录。试着从阿波罗 8 号《地出》读到 11 号登月，再看看 13 号遇到了什么。每条都可查原始资料。
+2. **探测史**　用馆名旁的年表浏览 21 条月球记录与 14 条火星记录。试着从阿波罗 8 号《地出》读到 11 号登月，再看看 13 号遇到了什么。每条都可查原始资料。
 3. **着陆点**　从年表进入三维月球。选中阿波罗 11、12、14、15、16、17 号中的任意一项，对比登月人员、月面停留时长和样本质量。点金色标记回看该任务，拖动可以看到月背。
 4. **月面档案**　放大静海基地的八帧拼接照，打开 56 秒的登月原声转播，比较原片与修复片。登月舱着陆和人类第一次踏上月面是两个时刻，展签注明时间口径。
 
@@ -52,7 +80,7 @@
 
 ## 从零认识火星
 
-点顶部「火星馆」，打开「探测史」。先找水手 4 号的近距离飞越、海盗 1 号的地面彩照，再看探路者放下的小车，最后看看机智号怎样离开地面。年表还包括天问一号与祝融号。
+点顶部「探索馆」，选择「火星馆」，打开「探测史」。先找水手 4 号的近距离飞越、海盗 1 号的地面彩照，再看探路者放下的小车，最后看看机智号怎样离开地面。年表还包括天问一号与祝融号。
 
 | 着陆实验 | 机智号历史记录 |
 |---|---|
@@ -64,14 +92,14 @@
 
 ## 怎样操作
 
-建议使用桌面端支持 WebGL 2 与 WebAssembly 的浏览器。按 WASD 或方向键行走，拖动环视。点击三维展签、展馆地图或底部展区按钮快速到达。模型视图中拖动环绕，滚轮缩放。数字 1 至 4 切换展区，火星馆另有 5，Esc 返回展台旁，0 回入口。触屏可用左下角的方向键和单指拖动。中文朗读依赖设备及浏览器的语音服务。
+建议使用桌面端支持 WebGL 2 与 WebAssembly 的浏览器。按 WASD 或方向键行走，拖动环视。点击三维展签、展馆地图或底部展区按钮快速到达。模型视图中拖动环绕，滚轮缩放。数字 1 至 3 切换展品，月球馆另有 4，火星馆另有 4 和 5，Esc 返回展台旁，0 回入口。触屏可用左下角的方向键和单指拖动。中文朗读依赖设备及浏览器的语音服务。
 
 ## 工程与数据
 
-- **运行时**　Unity 6000.6.11f1，内置渲染管线。两个展馆各自管理场景根节点，首次进入时构建，返回时复用。[展馆](Assets/Scripts/Hall.cs)按材质合批，[月球馆](Assets/Scripts/Luna.cs)用经纬网格和自定义着色器生成月球。[控制器](Assets/Scripts/Gallery.cs)处理行走、避障、环绕、模型动作与坐标投影。[着陆演示](Assets/Scripts/Descent.cs)独立驱动五种状态。
+- **运行时**　Unity 6000.6.11f1，内置渲染管线。飞行、星图、观测厅、月球馆与火星馆各自管理场景根节点，首次进入时构建，返回时复用。[展馆](Assets/Scripts/Hall.cs)按材质合批，[月球馆](Assets/Scripts/Luna.cs)用经纬网格和自定义着色器生成月球。[控制器](Assets/Scripts/Gallery.cs)处理行走、避障、环绕、模型动作与坐标投影。[着陆演示](Assets/Scripts/Descent.cs)独立驱动五种状态。
 - **模型**　NASA 登月舱、毅力号与机智号经 Blender 转换，保留可动节点。月球车根据公开资料独立建模。[月球展品、模型作者与尺寸](SourceMoon/Models/README.md) · [火星展品与校验](SourceModels/README.md)
 - **影像**　[新增档案与作者](SourceMoon/Archive/credits.md) · [火星影像与 72 条飞行记录](SourceMedia/credits.md)。月面贴图及高程来自 [NASA CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/)，Ernie Wright，NASA Goddard / Arizona State University。影片在点开后才加载。
-- **网页**　[Unity 网页模板](Assets/WebGLTemplates/Ares/)与[双向脚本桥](Assets/Plugins/WebGL/Museum.jslib)连接中文展签、可访问的按钮、影片、资料链接和[任务数据](Assets/StreamingAssets/history.json)。模板目录保留首版名称，两个版本独立发布。
+- **网页**　[Unity 网页模板](Assets/WebGLTemplates/Ares/)与[双向脚本桥](Assets/Plugins/WebGL/Museum.jslib)连接中文展签、可访问的按钮、影片、资料链接和[任务数据](Assets/StreamingAssets/history.json)。大模型分包放在 `Packs/`，现代浏览器按需解压。模板目录保留首版名称。
 - **边界**　展馆是原创虚拟空间。模型、月面坐标和历史摘要用于展品级数字孪生演示。飞行高度按 1∶20 映射，火星着陆、分级和轮组是结构示意。未接入实时遥测，未复原逐秒飞行轨迹。月面宽景只有部分视野。科普作品由 Sakanavvv 独立发布，NASA 和任务机构未参与或背书。外部资源按各自来源条件使用。
 
 ## 运行和验证
@@ -82,15 +110,19 @@
 python3 -m http.server 8811 --bind 127.0.0.1 --directory docs
 ```
 
-重新构建请安装该版 Unity 及 Web Build Support，打开根目录，选择菜单 **Orbit → Rebuild museum and Web player**。构建菜单会重新生成 `Assets/Orbit.unity`，展陈由脚本创建，场景手动修改应另存。完整界面请使用浏览器运行 `Web/`。GitHub Pages 从主分支 `docs/` 发布，更新时同步该目录并保留 `.nojekyll`。
+重新构建请安装该版 Unity 及 Web Build Support，打开根目录，选择菜单 **Orbit → Rebuild museum and Web player**。构建菜单会重新生成 `Assets/Orbit.unity`，展陈由脚本创建，场景手动修改应另存。完整界面请使用浏览器运行 `Web/`。GitHub Pages 从主分支 `docs/` 发布，发布时将 `Web/` 内容复制到 `docs/`，保留 `.nojekyll` 及 `docs/classic/`。
 
 安装 Playwright，设置 `CHROME` 为本机 Chrome 路径，或使用 macOS 默认路径。在上述服务运行时执行检查。`MUSEUM_URL` 可指定其他站点，`SHOT_DIR` 可指定输出路径。
 
 ```sh
+node QA/flight.cjs --all
+node QA/flight.cjs --mobile
+node QA/pavilion.cjs
+node QA/bench.cjs
 node QA/cosmos.cjs
 node QA/listen.cjs
 node QA/dual.cjs
 node QA/tour.cjs
 ```
 
-[双馆首版工程](https://github.com/Sakanavvv/orbit-museum/tree/7be79bb4c07675ef01531f8452d21d1439bdf029)、[原版《赤迹》试玩](https://sakanavvv.github.io/ares-museum/)与[原工程及首版策划](https://github.com/Sakanavvv/ares-museum)独立保留。
+[上版太阳系工程](https://github.com/Sakanavvv/orbit-museum/tree/dba75905a1c3d837e5502cdf0aaccd5a4a049d42)、[双馆首版工程](https://github.com/Sakanavvv/orbit-museum/tree/7be79bb4c07675ef01531f8452d21d1439bdf029)、[原版《赤迹》试玩](https://sakanavvv.github.io/ares-museum/)与[原工程及首版策划](https://github.com/Sakanavvv/ares-museum)独立保留。

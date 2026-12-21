@@ -10,7 +10,12 @@ public sealed class Orrery {
     readonly Camera cam;
     readonly Transform[] bodies=new Transform[10], satellites=new Transform[4];
     readonly Material[] surfaces=new Material[10];
-    readonly Transform atlas, belt, rings, sky, stars, flare, corona, limb, ship, disk;
+    readonly Transform atlas, belt, rings, sky, stars, flare, corona, limb;
+    Transform ship,disk;
+    static readonly float[] rates={.61f,.3f,.15f,.065f};
+    public Mesh Globe=>sphere;
+    public Mesh Sprite=>quad;
+    public Material Background=>sky.GetComponent<Renderer>().sharedMaterial;
     readonly Dictionary<string,Texture2D> maps=new Dictionary<string,Texture2D>();
     readonly string[] mapsByBody={"sun","mercury","venus","earth","../Luna/albedo","mars","jupiter","saturn","uranus","neptune"};
     readonly string[] rims={"F28B17","312C26","FF9958","327DF7","19191F","AF5340","A96A45","EEB374","5FC1BC","4577FF"};
@@ -29,7 +34,7 @@ public sealed class Orrery {
     static Vector3 V(float x,float y,float z)=>new Vector3(x,y,z);
     static Color Hex(string hex){ColorUtility.TryParseHtmlString("#"+hex,out Color c);return c;}
     Material Paint(string shader)=>new Material(Resources.Load<Shader>("Cosmos/"+shader));
-    Texture2D Map(string name){
+    public Texture2D Map(string name){
         if(!maps.ContainsKey(name)){
             var path=name.StartsWith("../")?name.Substring(3):"Cosmos/"+name;
             var tex=Hall.Encoded(path);tex.wrapModeU=name=="saturnring"?TextureWrapMode.Clamp:TextureWrapMode.Repeat;maps[name]=tex;
@@ -47,7 +52,7 @@ public sealed class Orrery {
         return t;
     }
     // A unit globe and a flat annulus share a longitude/row tessellator.
-    static Mesh Grid(int cols,int rows,float inner=0,float outer=0){
+    public static Mesh Grid(int cols,int rows,float inner=0,float outer=0){
         int n=(cols+1)*(rows+1),k=0;
         Vector3[] v=new Vector3[n];Vector2[] uv=new Vector2[n];int[] tri=new int[cols*rows*6];
         for(int j=0;j<=rows;j++)for(int i=0;i<=cols;i++){
@@ -61,7 +66,7 @@ public sealed class Orrery {
             if(j==rows||i==cols)continue;
             tri[k++]=a;tri[k++]=b;tri[k++]=a+1;tri[k++]=a+1;tri[k++]=b;tri[k++]=b+1;
         }
-        return new Mesh{vertices=v,normals=v,triangles=tri,uv=uv};
+        var grid=new Mesh{vertices=v,normals=v,triangles=tri,uv=uv};grid.UploadMeshData(true);return grid;
     }
     Material Dust(int kind,Color tint){
         var m=Paint("Dust");m.color=tint;m.SetFloat("_Kind",kind);return m;
@@ -85,7 +90,8 @@ public sealed class Orrery {
             }
             int b=j*4;idx[k++]=b;idx[k++]=b+1;idx[k++]=b+3;idx[k++]=b;idx[k++]=b+3;idx[k++]=b+2;
         }
-        return Shape(stones?"Main belt":"Stars",new Mesh{vertices=v,uv=uv,colors=colors,triangles=idx},Dust(1,Color.white),stones?atlas:null);
+        var field=new Mesh{vertices=v,uv=uv,colors=colors,triangles=idx};field.UploadMeshData(true);
+        return Shape(stones?"Main belt":"Stars",field,Dust(1,Color.white),stones?atlas:null);
     }
     Transform ObjectOnStand(string key){
         var pivot=Group(key);
@@ -109,7 +115,7 @@ public sealed class Orrery {
         stars=Field(14900,false);belt=Field(2500,true);
         var orbitInk=Dust(0,new Color(.53f,.69f,.95f,.41f));
         for(int j=0;j<10;j++){
-            var m=surfaces[j]=Paint("Celestial");m.mainTexture=Map(mapsByBody[j]);
+            var m=surfaces[j]=Paint("Celestial");
             m.SetColor("_Sky",Hex(rims[j]));m.SetFloat("_Body",j);
             if(j==3){m.SetTexture("_Clouds",Map("earthclouds"));m.SetTexture("_Night",Map("earthnight"));}
             bodies[j]=Shape(mapsByBody[j],sphere,m);
@@ -120,20 +126,32 @@ public sealed class Orrery {
         flare=Glow("Dawn",3,new Color(1,.75f,.42f,1));
         corona=Glow("Solar corona",2,new Color(1,.47f,.1f,.99f));
         limb=Glow("Atmosphere",4,new Color(.12f,.47f,1,.81f));
-        ship=ObjectOnStand("voyager");disk=ObjectOnStand("record");
+
         Select(-2);
     }
     public void Select(int value){
+        if(value==10&&!ship)ship=ObjectOnStand("voyager");
+        if(value==11&&!disk)disk=ObjectOnStand("record");
+        if(value==-1){for(int i=0;i<10;i++)GetMaterial(i);}
+        if(value==-2||value==6)GetMaterial(4);
+        if(value>=0&&value<=9)GetMaterial(value);
+        if(value==-2||value==13)GetMaterial(3);
         shot=value;age=0;flipped=false;swivel=0;
         pan=tilt=turn=pitch=0;zoom=range=1;
         if(value==-1){tilt=pitch=cam.aspect<1?55:26;}
+    }
+    public Material GetMaterial(int id){
+        var m=surfaces[id];
+        if(!m.mainTexture)m.mainTexture=Map(mapsByBody[id]);
+        m.SetVector("_Light",V(-.78f,.42f,-.56f));
+        return m;
     }
     public void Drag(Vector2 d){
         pan+=d.x*(shot==-1?-.21f:-.32f);
         tilt=Clamp(tilt+d.y*.24f,shot==-1?8:-78,shot==-1?89:78);
     }
     public void Zoom(float v){zoom=Clamp(zoom*Exp(-v*.0012f),.55f,shot==-1?5:2.32f);}
-    void Show(Transform t,bool on){if(t.gameObject.activeSelf!=on)t.gameObject.SetActive(on);}
+    void Show(Transform t,bool on){if(t&&t.gameObject.activeSelf!=on)t.gameObject.SetActive(on);}
     void Place(Transform t,Vector3 pos,float radius,Quaternion rot){
         Show(t,true);t.SetPositionAndRotation(pos,rot);t.localScale=Vector3.one*radius;
     }
@@ -191,7 +209,6 @@ public sealed class Orrery {
             float radius=scale*(i==7?.424f:i==6?.512f:i==0?.56f:shot==13?.48f:.696f);
             Planet(i,centre,radius,look*OrbitTilt(i,clock*(i==7?1:1.78f)+(i==3?102:5)),keylight);
             if(i==6){
-                float[] rates={.61f,.3f,.15f,.065f};
                 for(int j=0;j<4;j++){
                     float a=age*rates[j]+j*2.25f;
                     var delta=V(Cos(a),.145f*Sin(a)+.14f*Cos(a),Sin(a))*(1.29f+.29f*j);

@@ -11,7 +11,7 @@
 
 ## 重建
 
-从此目录运行以下命令。第一个脚本用 Blender 5.2.3 及内置 glTF/Draco 支持读取原始资产，更新 `Assets/Exhibits/Resources/Exhibits` 下的两份 .bytes。验证脚本需要 Python 3 和 NumPy。当前游戏运行时直接使用预处理文件，无需浏览器访问第三方模型服务。
+从此目录运行以下命令。第一个脚本用 Blender 5.2.3 及内置 glTF/Draco 支持读取原始资产，更新 `Assets/OrbitData` 下的两份 .bytes。验证脚本需要 Python 3 和 NumPy。当前游戏运行时直接使用预处理文件，无需浏览器访问第三方模型服务。
 
 ```sh
 blender --factory-startup --background --python-exit-code 1 -P convert.py

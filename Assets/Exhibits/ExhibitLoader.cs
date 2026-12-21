@@ -9,7 +9,7 @@ public static class ExhibitLoader
     const string Path = "Exhibits/";
     static readonly string[] Names = { "Body", "RotorTop", "RotorBottom", "Ascent", "WheelFL", "WheelFR", "WheelRL", "WheelRR", "Dish" };
 
-    // Inputs are trusted project assets. Nothing is read from the network.
+    // Inputs are trusted project assets. The browser preloads them from the same origin.
     public static GameObject Create(string key)
     {
         string displayName;
@@ -23,13 +23,12 @@ public static class ExhibitLoader
             case "lrv": displayName = "Lunar Roving Vehicle"; break;
             default: throw new System.ArgumentException(nameof(key));
         }
-        var source = Resources.Load<TextAsset>((key=="record"||key=="voyager"?"Cosmos/":Path) + key);
         var shader = Resources.Load<Shader>(Path + "ExhibitSurface");
-        if (!source || !shader) throw new FileNotFoundException("Missing exhibit resources: " + key);
+        if (!shader) throw new FileNotFoundException("Missing exhibit resources: " + key);
         var root = new GameObject(displayName);
         try
         {
-            using (var stream = new MemoryStream(source.bytes, false))
+            using (var stream = new MemoryStream(OrbitData.Read(key), false))
             using (var input = new BinaryReader(stream))
             {
                 if (input.ReadUInt32() != 0x31535241) throw new InvalidDataException("Expected ARS1");
@@ -72,7 +71,6 @@ public static class ExhibitLoader
             Object.Destroy(root);
             throw;
         }
-        finally { Resources.UnloadAsset(source); }
     }
 
     // ARS1 interleaves position, signed 8-bit normal, tint/AO, UV and metallic/roughness.

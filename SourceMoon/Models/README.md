@@ -41,4 +41,4 @@ blender --factory-startup --background --python-exit-code 1 -P convert.py
 python3 verify.py
 ```
 
-转换脚本将资源写入新工程 `Assets/Resources/Exhibits`，不会修改其他展品。可附加 `-- lm` 或 `-- lrv` 单独烘焙。校验脚本会检查文件头、贴图、法线、索引、部件分组、贴地高度及最终几何范围。动画与场馆逻辑由 Unity 单独实现。
+转换脚本将资源写入新工程 `Assets/OrbitData`，不会修改其他展品。可附加 `-- lm` 或 `-- lrv` 单独烘焙。校验脚本会检查文件头、贴图、法线、索引、部件分组、贴地高度及最终几何范围。动画与场馆逻辑由 Unity 单独实现。

@@ -31,6 +31,3 @@ board(1800,192,d);put(48,52,'T H E   F I R S T   S T E P',80);put(1750,52,'20 JU
 board(1600,244,'#152c3c');put(48,58,'EARTHRISE',116);put(1540,78,'1968   /   地 出',65,1,sky,'rt');done('Earth')
 for f,title in [('viking','1976    VIKING  1'),('pathfinder','1997    PATHFINDER'),('curiosity','2012    CURIOSITY')]:
  board(900,118);put(35,35,title,49,2,'#ffa676');done('J'+f)
-for p in Path('Assets/StreamingAssets').glob('*/*.jpg'):
- if p.parent.name not in ('Journey','Moon'):continue
- (Path('Assets/Resources/Luna')/(p.stem+'.bytes')).write_bytes(p.read_bytes())

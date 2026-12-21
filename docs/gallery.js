@@ -10,7 +10,7 @@ const icon=(name)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${({
  plus:'M12 4v16M4 12h16',drag:'M2 12h20m-4-4 4 4-4 4M6 8l-4 4 4 4M12 2v20m-3-3 3 3 3-3M9 5l3-3 3 3',
  key:'M2 5h20v14H2ZM6 9h.1m4 0h.1m4 0h.1m4 0h.1M7 15h10',mouse:'M6 8a6 6 0 0 1 12 0v8a6 6 0 0 1-12 0ZM12 2v7',
 })[name]}"/></svg>`
-let inSpace=true,lunar=true
+let inSpace=true,lunar=true,flying=false,walkID=-1
 const names=['漫游','毅力号','机智号','首飞放映','杰泽罗','着陆实验'],en=['','PERSEVERANCE','INGENUITY','FIRST FLIGHT','JEZERO CRATER','LANDING LAB']
 const titles=['','毅力号火星车','机智号直升机','消失的半分钟','杰泽罗陨石坑']
 const intro=['','看看六个车轮上方的桅杆。正是这里的双镜头相机，在火星上记录了机智号第一次飞行。','机智号靠太阳能充电，两组旋翼向相反方向转动。选择一次飞行，比较它飞得多高、多远。','飞了 39.1 秒，水平距离却是 0 米。留意地面上的影子，机智号在原地完成了垂直起降和悬停。','这里曾有河流把泥沙带入湖泊，留下三角洲。顺着车轮的痕迹，看看毅力号怎样寻找和保存岩石样本。']
@@ -29,10 +29,8 @@ const num=i=>String(i).padStart(2,'0')
 const source=(url,msg='原始资料')=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${msg} ↗</a>`
 function startTour(){ready=true;if(position.x!=null)reveal()}
 function reveal(){if(!ready||hud.classList.contains('ready'))return
- hud.classList.add('ready');$('loading').hidden=true;window.orbitRoute();canvas.focus({preventScroll:true})}
-hud.innerHTML=`<header><div class="brand" id="toSpace" tabindex="0" role="button" aria-label="返回太阳系">${icon('logo')}<div><b>星迹　↗ 太阳系</b><small>RETURN TO ORBIT</small></div></div>
-<div id="hallTabs"><button id="moonHall"><i></i>月球馆</button><button id="marsHall"><i></i>火星馆</button></div>
-<div class="tools"><button id="timeline" aria-label="探测史"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v5l4 2"/></svg>探测史</button><button id="map" aria-label="展馆地图">${icon('map')}<span>展馆地图</span></button><button id="help" aria-label="操作与资料">${icon('info')}<span>参观说明</span></button><button id="full" aria-label="全屏切换" class="square">${icon('full')}</button></div></header>
+ hud.classList.add('ready');$('uTop').hidden=false;$('loading').hidden=true;window.orbitRoute();canvas.focus({preventScroll:true})}
+hud.innerHTML=`<header><div class="tools"><button id="roomTitle"></button><button id="timeline" aria-label="探测史"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v5l4 2"/></svg>探测史</button><button id="map" aria-label="展馆地图">${icon('map')}<span>展馆地图</span></button></div></header>
 <div id="pins">${[1,2,3,4,5,11,12,30,31,32,33,34,35,36].map(i=>`<button id="pin${i}" class="marker ${i>9?'part':''}" hidden><i>${i>9?'':num(i)}</i><b>${names[i]||(i===11?'Mastcam-Z':'WATSON')}</b></button>`).join('')}</div>
 <div id="gauge" hidden><i></i><b></b></div>
 <div id="hint" class="hint"></div>
@@ -48,8 +46,8 @@ function say(){
  if(voice){closeVoice();return}
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){notify('当前浏览器不支持语音，请阅读展签');return}
  let r=flightRows[chosen-1],msg=customSpeech()||(part?parts[part].join('。'):titles[view]+'。'+intro[view])
- if(!lunar&&view===2&&r)msg+='当前第'+r.id+'次飞行，最高'+r.altitude+'米，水平航程'+r.distance+'米，持续'+r.duration+'秒。'
- if(!lunar&&view===3)msg+=archives.flight[1]
+ if(walkID<0&&!lunar&&view===2&&r)msg+='当前第'+r.id+'次飞行，最高'+r.altitude+'米，水平航程'+r.distance+'米，持续'+r.duration+'秒。'
+ if(walkID<0&&!lunar&&view===3)msg+=archives.flight[1]
  let u=voice=new SpeechSynthesisUtterance(msg);u.lang='zh-CN';u.rate=.96
  const v=speechSynthesis.getVoices().find(v=>/zh[-_]CN/i.test(v.lang)&&v.localService)
  if(v)u.voice=v
@@ -78,14 +76,14 @@ function select(id){
  send('Altitude',r.altitude)
 }
 function choose(id){
- if(!ready)return
+ if(!ready||walkID>=0&&id>3)return
  if(modal.open)modal.close()
  stopModes();pause();closeVoice();part=0;view=Math.max(0,id)
  send('Focus',id);details.hidden=view===0
  $('touch').hidden=view!==0
  for(let el of document.querySelectorAll('.marker,#gauge'))el.hidden=true
  for(let el of document.querySelectorAll('#hud nav button'))el.classList.toggle('on',+el.dataset.view===view)
- $('hint').innerHTML=(view===0?`<span>${icon('key')}WASD 移动</span><span>${icon('drag')}拖动环视</span><span>${icon('mouse')}点击展签</span>`:`<span>${icon('drag')}${view<3||view===5||(lunar&&view===3)?'拖动环绕 · 滚轮缩放':'拖动查看'}</span><span>Esc 回到漫游</span>`)
+ $('hint').innerHTML=(view===0?`<span>${icon('key')}WASD 移动</span><span>${icon('drag')}拖动环视</span><span>${icon('mouse')}点击展签</span>`:`<span>${icon('drag')}${walkID>=0||view<3||view===5||(lunar&&view===3)?'拖动环绕 · 滚轮缩放':'拖动查看'}</span><span>Esc 回到漫游</span>`)
  if(view)display()
 }
 window.pin=(id,x,y,z)=>{
@@ -100,13 +98,19 @@ window.pin=(id,x,y,z)=>{
  let b=$('pin'+id)
  if(!b)return
  const ok=id>=30?lunar&&view===3:id<10?view===0&&(id!==5||!lunar):view===1||(lunar&&view===2)
- b.hidden=!ok||z<.1||x<.04||x>(view&&innerWidth>innerHeight*1.1?.69:.96)||y<(id>=30?.096:.145)||y>.84
- if(!b.hidden){b.style.left=(100*x)+'%';b.style.top=(100*y)+'%';b.classList.toggle('active',id===part)}
+ const hide=!ok||z<.1||x<.04||x>(view&&innerWidth>innerHeight*1.1?.69:.96)||y<(id>=30?.12:.145)||y>.84
+ if(b.hidden!==hide)b.hidden=hide
+ if(!b.hidden){
+  let left=Math.round(x*innerWidth),top=Math.round(y*innerHeight)
+  if(left!==b.px){b.px=left;b.style.left=left+'px'}
+  if(top!==b.py){b.py=top;b.style.top=top+'px'}
+  if(b.on!==(id===part)){b.on=id===part;b.classList.toggle('active',b.on)}
+ }
 }
-window.museumPose=(x,z,rise,yaw,focus)=>{position={x,z,rise,yaw,focus};if(ready)reveal();if(inSpace&&focus===99&&$('elapsed'))$('elapsed').textContent='+'+Math.round(x).toLocaleString('zh-CN')+' 天'}
+window.museumPose=(x,z,rise,yaw,focus)=>{position.x=x;position.z=z;position.rise=rise;position.yaw=yaw;position.focus=focus;if(ready&&!$('loading').hidden)reveal();if(inSpace&&focus===99&&$('elapsed')&&position.days!==Math.round(x)){position.days=Math.round(x);$('elapsed').textContent='+'+Math.round(x).toLocaleString('zh-CN')+' 天'}}
 fetch('StreamingAssets/flights.json').then(r=>r.json()).then(({flights:f})=>{
  if(f.length!==72||f.some((r,i)=>r.id!==i+1||!r.date||(i&&f[i-1].date>=r.date)||!['id','sol','altitude','distance','duration','speed'].every(k=>Number.isFinite(r[k])&&r[k]>=0)||r.altitude>24))throw Error('bad records')
- flightRows=f;if(!lunar&&view===2)display()
+ flightRows=f;if(walkID<0&&!lunar&&view===2)display()
 }).catch(()=>notify('历史数据未能载入，可继续参观静态展品。'))
 
 
@@ -134,12 +138,12 @@ function showMedia(item){
 modal.onclose=()=>{modal.querySelector('video')?.pause();modal.innerHTML='';canvas.focus({preventScroll:true})}
 modal.addEventListener('click',e=>{if(e.target===modal&&e.clientX&&document.elementFromPoint(e.clientX,e.clientY)===modal){let b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}})
 
-function marsHelp(){dialog('参观说明',`<h3>从一张合影出发</h3><p>初次了解火星，可以点右上角「探测史」，从水手 4 号的近照开始。或去 05 着陆实验，观察火星车是怎样降落的。再找到毅力号上的两台相机。接着，在机智号展台比较第 1、61、69 次飞行，最后去放映厅看看首飞为什么没有向前飞。</p>
+function marsHelp(){dialog('参观说明',`<h3>从一张合影出发</h3><p>初次了解火星，可以点馆名旁的「探测史」，从水手 4 号的近照开始。或去 05 着陆实验，观察火星车是怎样降落的。再找到毅力号上的两台相机。接着，在机智号展台比较第 1、61、69 次飞行，最后去放映厅看看首飞为什么没有向前飞。</p>
 <h3>移动与查看</h3><p>按住鼠标或用手指拖动环视。WASD、方向键或触屏方向按钮移动。选中前两件展品后拖动环绕，滚轮拉近。按 0 回入口、1 至 5 切展区、Esc 退出详情。语音由设备或浏览器朗读。</p>
 <h3>关于展品数据</h3><p>原创虚拟展馆，探测器模型按实物尺寸校准。机智号 72 次历史飞行摘要用于比较最高点，没有实时遥测或逐秒轨迹。火星球体为艺术陈列，旋转速度仅供展示。</p>
 <p>${source('https://science.nasa.gov/3d-resources/mars-2020-perseverance-rover/','毅力号')}　NASA / Jet Propulsion Laboratory<br>${source('https://science.nasa.gov/3d-resources/ingenuity-mars-helicopter/','机智号')}　NASA / Brian E. Kumanchik<br>${source('https://science.nasa.gov/resource/planet-mars-3d-model/','火星')}　NASA / JPL-Caltech<br>${source('https://science.nasa.gov/wp-content/uploads/2024/06/ingenuity-helicopter-flight-log.pdf','飞行日志')}　NASA</p>
 <small>制作　Sakanavvv　/　Unity Web<br>本展为独立科普作品。相关机构未参与制作或为本展背书。影像署名见各展签。</small>`)}
-$('full').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{notify('当前浏览器未开放网页全屏，可使用浏览器的全屏功能')}} 
+const fullScreen=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{notify('当前浏览器未开放网页全屏，可使用浏览器的全屏功能')}}
 function detailPart(i){part=part===i?0:i;closeVoice();display()}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset
  if(b.id.startsWith('pin')){let id=+b.id.slice(3);id>=30?pinSite(id):id<10?choose(id):detailPart(id)}
@@ -149,13 +153,13 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)ret
  if(d.flight)select(+d.flight)
  if(d.view!==undefined)choose(+d.view)
 })
-function drive(){if(!ready)return
+function drive(){if(!ready||inSpace)return
  const down=k=>keys.has(k)?1:0
- send('Move',[down('d')-down('a'),down('w')-down('s')].join(','))}
+ send('Walk',(down('d')-down('a')+1)*3+down('w')-down('s')+1)}
 function pause(){pointer=null;keys.clear();drive()}
 function keyName(e){return ({arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'})[e.key.toLowerCase()]||e.key.toLowerCase()}
 window.addEventListener('keydown',e=>{
- if(inSpace||!ready||modal.open||document.body.classList.contains('chronicle-open')||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+ if(inSpace||!ready||modal.open||job.open||document.body.classList.contains('chronicle-open')||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
  if(e.key==='Escape'){if(view)choose(-1);return}
  if(e.target.tagName==='INPUT'&&e.key.startsWith('Arrow'))return
  if(/^[0-5]$/.test(e.key)&&!(lunar&&e.key==='5')){choose(+e.key);return}
@@ -169,6 +173,6 @@ document.querySelectorAll('[data-key]').forEach(b=>{
 })
 canvas.onpointerdown=e=>{if(!ready)return;canvas.setPointerCapture(e.pointerId);pointer={x:e.clientX,y:e.clientY,id:e.pointerId}}
 canvas.onpointermove=e=>{if(!pointer||pointer.id!==e.pointerId)return
- let x=e.clientX-pointer.x,y=e.clientY-pointer.y;pointer.x=e.clientX;pointer.y=e.clientY;send('Pan',x+','+y)}
+ let x=e.clientX-pointer.x,y=e.clientY-pointer.y;pointer.x=e.clientX;pointer.y=e.clientY;let a=Math.max(0,Math.min(4095,2048+Math.round(4*x))),b=Math.max(0,Math.min(4095,2048+Math.round(4*y)));send('Nudge',4096*a+b)}
 canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>{pointer=null}
-canvas.onwheel=e=>{e.preventDefault();if(inSpace||view===1||view===2||view===5||(lunar&&view===3))send('Zoom',e.deltaY)}
+canvas.onwheel=e=>{e.preventDefault();if(inSpace||walkID>=0||view===1||view===2||view===5||(lunar&&view===3))send('Zoom',e.deltaY)}

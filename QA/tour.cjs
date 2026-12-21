@@ -12,7 +12,7 @@ p.on("console",v=>{if(v.type()==='error'||/Exception|shader error|Can't add|not 
 const start=Date.now(), click=async s=>{if(mobile)await p.locator(s).tap();else await p.locator(s).click()},pose=()=>p.evaluate(()=>position)
 const shot=async name=>{await p.waitForTimeout(340);await p.screenshot({path:(process.env.SHOT_DIR||'Previews/')+(mobile?'phone-':'desk-')+name+'.jpg',quality:91})}
 const tab=i=>click('nav [data-view="'+i+'"]')
-await p.goto(base.split("#")[0]+"#mars",{timeout:60000});await p.waitForSelector('#hud.ready',{timeout:50000})
+await p.goto(base.split("#")[0]+"#mars",{timeout:60000});await p.waitForSelector('#hud.ready',{timeout:90000});await p.waitForSelector('#pin1:not([hidden])',{timeout:90000})
 console.log('Ready',mobile?'touch':'desktop',Date.now()-start,'ms')
 await shot('entrance')
 let a=await pose();console.log(a)
@@ -57,7 +57,7 @@ for(let id of ['pano','rock','tracks','tubes']){
  await click('#close')
 }
 await click('#map');await click('dialog [data-view="1"]')
-await click('#back');await click('#help');await click('#close')
+await click('#back');await click('#uHelp');await click('#close')
 await p.waitForFunction(()=>position.focus===0)
 assert.deepEqual(errors,[])
 console.log('PASS',mobile?'touch':'desktop')

@@ -39,18 +39,16 @@ fetch('StreamingAssets/history.json').then(r=>r.json()).then(({moon})=>{
  landingRows=rows;prepareGlobe()
 }).catch(()=>notify('登月点数据未能载入，仍可浏览展厅。'))
 function changeHall(isMoon){
- window.leaveOrbit?.();inSpace=false;
+ if(!partsGate(isMoon?'moon':'mars',()=>changeHall(isMoon)))return
+ window.leaveOrbit();switchDeck('halls',isMoon?4:5);inSpace=false;
  lunar=isMoon;document.body.classList.toggle('lunar',lunar)
  const labels=lunar?lunaNames:names
  for(let i=1;i<labels.length;i++)$('pin'+i).lastElementChild.textContent=labels[i]
- for(const id of ['moonHall','marsHall'])$(id).setAttribute('aria-pressed',(id==='moonHall')===lunar)
  document.querySelector('#hud nav').innerHTML=labels.map((n,i)=>`<button data-view="${i}">${i?'<em>'+num(i)+'</em>':icon('home')}${n}</button>`).join('')
  send('SetHall',lunar?1:0)
  choose(0);if(lunar)prepareGlobe()
  history.replaceState(null,'',lunar?'#moon':'#mars')
 }
-$('moonHall').onclick=()=>changeHall(true)
-$('marsHall').onclick=()=>changeHall(false)
 window.addEventListener('hashchange',()=>{if(ready)window.orbitRoute()})
 function timeTravel(id){
  pause();closeVoice();stopSequence()
@@ -73,7 +71,7 @@ function stopModes(){
  stopSequence();rolling=false;separated=false;step=3
 }
 function customSpeech(){
- if(!lunar&&view!==5)return ''
+ if(walkID<0&&!lunar&&view!==5)return ''
  return Array.from(details.querySelectorAll('h1,p,.subheading')).map(a=>a.textContent).join('。')
 }
 function lunarMedia(key){
@@ -89,6 +87,7 @@ function frame(label,title,body,action){
   $('read').onclick=say;$('back').onclick=()=>choose(-1);details.scrollTop=0
 }
 function display(){
+ if(walkID>=0){showPavilion();return}
  if(!lunar){
     if(view===5){renderDescent();return}
     if(view===1){$('pin11').lastElementChild.textContent='Mastcam-Z';$('pin12').lastElementChild.textContent='WATSON'}
@@ -151,13 +150,14 @@ function renderDescent(){
 }
 function setStep(id){step=id;closeVoice();renderDescent()}
 $('map').onclick=()=>{
+ if(walkID>=0){pavilionMap();return}
  const labels=lunar?lunaNames:names,span=lunar?36:22
  const points=lunar?[[50,88],[39,47],[69,53],[67,20],[17,32]]:[[50,91],[40,44],[72,56],[16,29],[50,10],[22,73]]
  dialog('展馆地图',`<p>亮色圆点为当前机位。点选展区，直接抵达。</p><div class="map">${points.map(([x,y],i)=>`<button data-view="${i}" style="left:${x}%;top:${y}%"><b>${i?num(i):'↓'}</b>${i?labels[i]:'入口'}</button>`).join('')}<div id="loc" style="left:${50+position.x/span*100}%;top:${50-position.z/span*100}%"></div></div>`)
 }
-$('help').onclick=()=>{
+function hallHelp(){
  if(!lunar){marsHelp();return}
- dialog('参观说明',`<h3>为什么只有六个着陆点？</h3><p>先从右上角「探测史」认识绕月的阿波罗 8 号，再看看 11 号如何着陆、13 号为什么没能登月。点「查看着陆点」就能在月球上找到相应位置。</p>
+ dialog('参观说明',`<h3>为什么只有六个着陆点？</h3><p>先从馆名旁的「探测史」认识绕月的阿波罗 8 号，再看看 11 号如何着陆、13 号为什么没能登月。点「查看着陆点」就能在月球上找到相应位置。</p>
  <h3>在展厅中行走</h3><p>拖动环视，按 WASD 或方向键行走，触屏可以使用左下方的按键。点击展签或底部按钮快速抵达。按 1 至 4 选择展区，0 回到入口，Esc 离开展台。模型可以拖动旋转、滚轮缩放。中文讲解使用设备或浏览器语音。</p>
  <h3>看懂展台</h3><p>月球上的金色圆点代表当前任务，浅色点是其余五次登月。可点选阿波罗编号或标记，查看登月者、月面停留时长及采样量。登月舱和月球车的动作只用于说明结构。</p>
  <p>${source('https://science.nasa.gov/3d-resources/apollo-lunar-module/','登月舱')}　NASA / Michael D. Carbajal<br>${source('https://svs.gsfc.nasa.gov/4720/','月球表面')}　NASA / GSFC / Arizona State University<br>${source('https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_lrv.html','月球车')}　根据 NASA 资料在 Blender 中制作</p>

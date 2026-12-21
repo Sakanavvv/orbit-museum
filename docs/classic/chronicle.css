@@ -1,0 +1,168 @@
+/* Mission archive. All rules are scoped to its modal, outside the Unity HUD. */
+#chronicle {
+  --ink:#f3f4ef; --muted:#adb5ba; --edge:#ffffff21; --tint:#a4d8da;
+  --highlight:#e8cd98; --wash:#97d9e31a; --paper:#191f24; --night:#0b151e;
+  --pad:clamp(20px,3vw,40px);
+  width:min(1090px,94vw); height:min(782px,92vh); height:min(782px,92dvh);
+  max-width:none; max-height:none; color:var(--ink); padding:0; overflow:hidden;
+  border:1px solid var(--edge); border-radius:19px; background:var(--paper);
+  box-shadow:0 26px 110px #0009;
+}
+#chronicle[data-planet="mars"] {
+  --tint:#ff9867; --highlight:#ffb189; --wash:#fd8b521a;
+  --paper:#211f1e; --night:#180f0f;
+}
+#chronicle[open] {display:flex; flex-direction:column}
+#chronicle::backdrop {background:#05090ec9; backdrop-filter:blur(8px)}
+#chronicle [hidden] {display:none!important}
+#chronicle :focus-visible {outline-color:var(--tint); outline-offset:-3px; outline-style:solid}
+#chronicle .chr-top, #chronicle .chr-top h2, #chronicle .chr-switch,
+#chronicle .chr-actions, #chronicle .chr-turn, #chronicle .chr-progress,
+#chronicle .chr-actions a {display:flex; align-items:center}
+#chronicle .chr-top {
+  flex:none; min-height:74px; padding:10px 22px 10px 26px; border-bottom:1px solid var(--edge); gap:22px;
+}
+#chronicle .chr-top h2 {gap:13px; font-size:20px; letter-spacing:.12em; margin:0 auto 0 0}
+#chronicle .chr-top h2 svg {width:33px; height:33px; color:var(--tint); stroke-width:1.25}
+#chronicle .chr-switch {gap:2px; padding:3px; border-radius:28px; background:#080a0e75; border:1px solid var(--edge)}
+#chronicle .chr-switch button {height:32px; font-size:14px; padding:0 17px; color:#c6cacc; border-radius:22px}
+#chronicle .chr-switch svg {width:16px; height:16px}
+#chronicle .chr-switch [aria-pressed="true"] {color:#16191e; background:var(--tint); font-weight:600}
+#chronicle .chr-switch [aria-pressed="true"]:focus-visible {outline-color:#202123}
+#chronicle .chr-close, #chronicle .chr-expand, #chronicle .chr-zoom button {
+  flex:none; width:38px; height:38px; border-radius:50%; background:#ffffff0b; border:1px solid var(--edge)
+}
+#chronicle .chr-close:hover, #chronicle .chr-expand:hover, #chronicle .chr-zoom button:hover {background:#ffffff2a}
+#chronicle .chr-status {flex:1; display:grid; place-content:center; text-align:center; gap:16px; color:var(--muted)}
+#chronicle .chr-status button {padding:10px 18px; color:var(--tint); border:1px solid var(--edge); justify-self:center}
+#chronicle .chr-grid {flex:1; min-height:0; display:grid; grid-template-columns:clamp(232px,25vw,294px) minmax(0,1fr)}
+#chronicle .chr-index, #chronicle .chr-detail {min-height:0; min-width:0; display:flex; flex-direction:column}
+#chronicle .chr-index {background:#080a0d40; border-right:1px solid var(--edge)}
+#chronicle .chr-period {padding:20px 25px 14px; font:12px/1.6 var(--mono); color:var(--muted); letter-spacing:.06em; white-space:pre}
+#chronicle .chr-list, #chronicle .chr-story {
+  overflow:auto; scrollbar-width:thin; scrollbar-color:#ffffff3d transparent; overscroll-behavior:contain;
+}
+#chronicle .chr-list {padding:0 11px 12px; position:relative; scroll-padding:8px}
+#chronicle .chr-list button {
+  width:100%; height:45px; justify-content:flex-start; gap:13px;
+  font-size:14px; color:#d5d8d8; padding:0 11px 0 31px; white-space:normal; text-align:left;
+}
+#chronicle .chr-list button span {font:13px var(--mono); color:var(--muted)}
+#chronicle .chr-list button::before, #chronicle .chr-list button::after {content:""; position:absolute}
+#chronicle .chr-list button::before {left:14px; width:1px; height:100%; background:#ffffff2c}
+#chronicle .chr-list button:first-child::before {top:50%; height:50%}
+#chronicle .chr-list button:last-child::before {bottom:50%; height:50%}
+#chronicle .chr-list button::after {left:12px; width:5px; height:5px; border-radius:50%; background:#858d92}
+#chronicle .chr-list svg {width:14px; height:14px; color:var(--highlight); margin-left:auto}
+#chronicle .chr-list button[aria-current] {background:var(--wash); color:var(--tint); font-weight:600}
+#chronicle .chr-list button[aria-current] span {color:inherit}
+#chronicle .chr-list button[aria-current]::after {background:var(--tint); box-shadow:0 0 0 4px color-mix(in srgb,var(--tint) 18%,transparent)}
+#chronicle .chr-story {flex:1; min-height:0; display:flex; flex-direction:column; container-type:inline-size}
+#chronicle .chr-story:focus-visible {outline-width:1px}
+#chronicle .chr-image {
+  --slice:14%;
+  min-height:clamp(205px,31vh,296px); position:relative; isolation:isolate;
+  display:flex; align-items:flex-end; background:var(--night); overflow:hidden;
+  flex:1 0 auto; border-bottom:1px solid var(--edge)
+}
+#chronicle .chr-image[data-photo] {--slice:28%}
+#chronicle .chr-image[data-photo="perseverance"] {--slice:10%}
+#chronicle .chr-art {position:absolute; inset:0 0 0 var(--slice); color:var(--highlight); z-index:-2}
+#chronicle .chr-art svg, #chronicle .chr-art img {
+  width:100%; height:100%; margin:0; display:block; object-fit:cover; max-height:none; stroke:none;
+}
+#chronicle .chr-art svg {width:auto; position:absolute; right:0}
+#chronicle .chr-image::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(90deg,var(--night) var(--slice),transparent 71%),linear-gradient(0deg,#07090ecf,transparent 45%);
+}
+#chronicle .chr-caption {padding:25px var(--pad) 29px; text-shadow:0 2px 8px #000b}
+#chronicle time {display:flex; align-items:center; gap:11px; font:500 15px var(--mono); letter-spacing:.13em; color:var(--highlight)}
+#chronicle time::before {content:""; width:25px; height:1px; background:currentColor}
+#chronicle #chr-title {margin:10px 0 8px; color:#fff; font-size:clamp(26px,5.4cqw,44px); letter-spacing:.04em; line-height:1.26; font-weight:600}
+#chronicle .chr-fact {color:#f3f4f1; font-size:16px; letter-spacing:.04em}
+#chronicle .chr-expand, #chronicle .chr-zoom button {position:absolute; top:16px; right:16px; background:#11171cc9; border-color:#ffffff47}
+#chronicle .chr-expand:hover, #chronicle .chr-zoom button:hover {background:#29333cea}
+#chronicle .chr-copy {padding:0 var(--pad) 22px; flex:none}
+#chronicle .chr-credit {font-size:11px; line-height:1.5; color:var(--muted); margin:10px 0 -8px; overflow-wrap:anywhere}
+#chronicle .chr-copy p {
+  margin:22px 0 0; color:#e6e6e0; font-size:clamp(15px,2.35cqw,17px); line-height:1.9;
+  user-select:text; -webkit-user-select:text; letter-spacing:.018em; text-wrap:pretty;
+}
+#chronicle .chr-record {
+  display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:14px; margin-top:18px; padding:14px 0; border-block:1px solid var(--edge);
+}
+#chronicle .chr-record span {font-size:12px; display:block; margin-bottom:3px; color:var(--muted)}
+#chronicle .chr-record b {font-size:15px; color:var(--highlight); font-weight:500}
+#chronicle .chr-actions {margin-top:17px; gap:22px}
+#chronicle .chr-actions a {font-size:14px; color:var(--tint); gap:4px; text-decoration:none; min-height:39px}
+#chronicle .chr-actions a:hover {text-decoration:underline}
+#chronicle .chr-actions a svg {width:16px}
+#chronicle .chr-landing {color:#141b21; background:var(--tint); font-weight:600; font-size:14px; min-height:40px; padding:0 16px}
+#chronicle .chr-landing:hover {filter:brightness(1.12)}
+#chronicle .chr-turn {
+  justify-content:space-between; gap:12px; border-top:1px solid var(--edge); flex:none;
+  min-height:66px; padding:7px calc(var(--pad) - 10px);
+}
+#chronicle .chr-turn button {font-size:14px; padding:10px; gap:10px}
+#chronicle .chr-turn button:disabled {background:none; opacity:.38}
+#chronicle .chr-progress {gap:12px; font:12px var(--mono); color:var(--muted)}
+#chronicle .chr-progress span:first-child {color:var(--tint)}
+#chronicle .chr-progress i {width:clamp(48px,10vw,130px); height:2px; background:linear-gradient(90deg,var(--tint) var(--done),var(--edge) var(--done))}
+#chronicle .chr-zoom {position:absolute; inset:0; z-index:1; background:#090d11; padding:15px; display:grid; grid-template-rows:minmax(0,1fr) auto; gap:12px}
+#chronicle .chr-zoom img {width:100%; height:100%; max-height:none; margin:0; object-fit:contain}
+#chronicle .chr-zoom div {font-size:13px; color:#e4e4e1; text-align:center}
+@media (max-height:790px) {
+  #chronicle .chr-top {min-height:60px; padding-block:8px}
+  #chronicle .chr-image {min-height:clamp(170px,27vh,225px)}
+  #chronicle .chr-copy {padding-bottom:15px}
+  #chronicle .chr-copy p {font-size:15px; line-height:1.72; margin-top:18px}
+  #chronicle .chr-actions, #chronicle .chr-record {margin-top:12px}
+  #chronicle .chr-record {padding:10px 0}
+  #chronicle .chr-turn {min-height:54px; padding-block:5px}
+}
+@media (max-width:780px) {
+  #chronicle {width:96vw; height:95dvh; --pad:19px; border-radius:15px}
+  #chronicle .chr-grid {grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr)}
+  #chronicle .chr-top {gap:10px; padding:8px 12px; min-height:57px}
+  #chronicle .chr-top h2 {gap:7px; font-size:17px; letter-spacing:.05em}
+  #chronicle .chr-top h2 svg {width:25px; height:25px}
+  #chronicle .chr-switch button {height:30px; font-size:13px; gap:4px; padding:0 10px}
+  #chronicle .chr-close {height:34px; width:34px}
+  #chronicle .chr-index {border:none; border-bottom:1px solid var(--edge)}
+  #chronicle .chr-period, #chronicle .chr-list button::before, #chronicle .chr-list button::after, #chronicle .chr-list svg {display:none}
+  #chronicle .chr-list {display:flex; padding:7px 9px; gap:3px; scrollbar-width:none}
+  #chronicle .chr-list button {flex:none; width:auto; flex-direction:column; align-items:flex-start; gap:4px; font-size:13px; padding:7px 13px; height:auto}
+  #chronicle .chr-list button span {font-size:11px}
+  #chronicle .chr-image {min-height:clamp(160px,22vh,250px)}
+  #chronicle .chr-caption {padding:18px var(--pad)}
+  #chronicle time {font-size:13px}
+  #chronicle #chr-title {margin:8px 0 6px}
+  #chronicle .chr-fact {font-size:14px}
+  #chronicle .chr-expand {right:11px; top:11px}
+  #chronicle .chr-copy {padding-bottom:15px}
+  #chronicle .chr-copy p {font-size:15px; line-height:1.72; margin-top:18px}
+  #chronicle .chr-credit {font-size:10px; margin:8px 0 -8px}
+  #chronicle .chr-actions, #chronicle .chr-record {margin-top:13px}
+  #chronicle .chr-record {gap:7px; grid-template-columns:1.2fr 1fr 1fr; padding:10px 0}
+  #chronicle .chr-record b {font-size:13px}
+  #chronicle .chr-record span {font-size:11px}
+  #chronicle .chr-turn {min-height:55px; gap:6px; padding-block:6px}
+  #chronicle .chr-turn button {gap:6px; padding:10px 7px}
+  #chronicle .chr-progress {gap:7px}
+}
+@media (max-width:370px) {
+  #chronicle .chr-top h2 svg, #chronicle .chr-switch svg {display:none}
+  #chronicle .chr-top {gap:5px}
+  #chronicle .chr-record {grid-template-columns:repeat(3,1fr)}
+}
+@media (max-height:550px) {
+  #chronicle {height:97dvh; width:97vw}
+  #chronicle .chr-top {min-height:46px; padding:4px 14px}
+  #chronicle .chr-list button {padding-block:3px}
+  #chronicle .chr-caption {padding:15px var(--pad)}
+  #chronicle .chr-image {min-height:133px}
+  #chronicle #chr-title {font-size:25px; margin:6px 0}
+  #chronicle .chr-turn {min-height:42px; padding-block:0}
+  #chronicle .chr-turn button {padding-block:7px}
+}

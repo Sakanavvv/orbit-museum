@@ -6,7 +6,7 @@ import bpy, json, math, struct
 import numpy as np
 from collections import defaultdict
 BASE=Path(__file__).resolve().parent
-OUT=BASE.parents[1]/'Assets/Resources/Cosmos'
+OUT=BASE.parents[1]/'Assets/OrbitData'
 OUT.mkdir(exist_ok=True,parents=True)
 TMP=BASE.parents[1]/'.work/voyager'
 TMP.mkdir(exist_ok=True,parents=True)

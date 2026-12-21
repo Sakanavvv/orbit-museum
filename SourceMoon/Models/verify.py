@@ -3,7 +3,7 @@ import struct
 from pathlib import Path
 import numpy as np
 
-base=Path(__file__).resolve().parents[2]/'Assets/Resources/Exhibits'
+base=Path(__file__).resolve().parents[2]/'Assets/OrbitData'
 def verify(key):
     attrs=np.dtype([('pos','<f4',3),('normal','i1',4),('tint','u1',4),('uv','<f4',2),('mr','u1',4)])
     vertices=[]

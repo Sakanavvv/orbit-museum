@@ -8,7 +8,7 @@ from mathutils.bvhtree import BVHTree
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent
-OUT = ROOT.parents[1]/'Assets/Resources/Exhibits'
+OUT = ROOT.parents[1]/'Assets/OrbitData'
 OUT.mkdir(parents=True, exist_ok=True)
 
 def get_materials(src):
