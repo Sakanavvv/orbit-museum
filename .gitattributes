@@ -1,0 +1,8 @@
+*.bytes binary
+*.wasm binary
+*.data binary
+*.mp4 binary
+*.jpg binary
+*.glb binary
+*.docx binary
+*.pdf binary

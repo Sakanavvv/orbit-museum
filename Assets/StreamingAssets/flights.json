@@ -1,0 +1,660 @@
+{
+  "flights": [
+    {
+      "id": 1,
+      "sol": 58,
+      "date": "2021-04-19",
+      "distance": 0,
+      "altitude": 3,
+      "speed": 0.0,
+      "duration": 39.1
+    },
+    {
+      "id": 2,
+      "sol": 61,
+      "date": "2021-04-22",
+      "distance": 4,
+      "altitude": 5,
+      "speed": 0.5,
+      "duration": 51.9
+    },
+    {
+      "id": 3,
+      "sol": 64,
+      "date": "2021-04-25",
+      "distance": 100,
+      "altitude": 5,
+      "speed": 2.0,
+      "duration": 80.3
+    },
+    {
+      "id": 4,
+      "sol": 69,
+      "date": "2021-04-30",
+      "distance": 266,
+      "altitude": 5,
+      "speed": 3.5,
+      "duration": 116.9
+    },
+    {
+      "id": 5,
+      "sol": 76,
+      "date": "2021-05-07",
+      "distance": 129,
+      "altitude": 10,
+      "speed": 2.0,
+      "duration": 108.2
+    },
+    {
+      "id": 6,
+      "sol": 91,
+      "date": "2021-05-22",
+      "distance": 215,
+      "altitude": 10,
+      "speed": 4.0,
+      "duration": 139.9
+    },
+    {
+      "id": 7,
+      "sol": 107,
+      "date": "2021-06-08",
+      "distance": 106,
+      "altitude": 10,
+      "speed": 4.0,
+      "duration": 62.8
+    },
+    {
+      "id": 8,
+      "sol": 120,
+      "date": "2021-06-21",
+      "distance": 160,
+      "altitude": 10,
+      "speed": 4.0,
+      "duration": 77.4
+    },
+    {
+      "id": 9,
+      "sol": 133,
+      "date": "2021-07-05",
+      "distance": 625,
+      "altitude": 10,
+      "speed": 5.0,
+      "duration": 166.4
+    },
+    {
+      "id": 10,
+      "sol": 152,
+      "date": "2021-07-24",
+      "distance": 233,
+      "altitude": 12,
+      "speed": 5.0,
+      "duration": 165.4
+    },
+    {
+      "id": 11,
+      "sol": 163,
+      "date": "2021-08-04",
+      "distance": 383,
+      "altitude": 12,
+      "speed": 5.0,
+      "duration": 130.9
+    },
+    {
+      "id": 12,
+      "sol": 174,
+      "date": "2021-08-16",
+      "distance": 450,
+      "altitude": 10,
+      "speed": 4.3,
+      "duration": 169.5
+    },
+    {
+      "id": 13,
+      "sol": 193,
+      "date": "2021-09-04",
+      "distance": 210,
+      "altitude": 8,
+      "speed": 3.3,
+      "duration": 160.5
+    },
+    {
+      "id": 14,
+      "sol": 241,
+      "date": "2021-10-24",
+      "distance": 2,
+      "altitude": 5,
+      "speed": 0.5,
+      "duration": 23.0
+    },
+    {
+      "id": 15,
+      "sol": 254,
+      "date": "2021-11-06",
+      "distance": 407,
+      "altitude": 12,
+      "speed": 5.0,
+      "duration": 128.8
+    },
+    {
+      "id": 16,
+      "sol": 268,
+      "date": "2021-11-20",
+      "distance": 116,
+      "altitude": 10,
+      "speed": 1.5,
+      "duration": 107.9
+    },
+    {
+      "id": 17,
+      "sol": 282,
+      "date": "2021-12-05",
+      "distance": 187,
+      "altitude": 10,
+      "speed": 2.5,
+      "duration": 116.8
+    },
+    {
+      "id": 18,
+      "sol": 292,
+      "date": "2021-12-15",
+      "distance": 230,
+      "altitude": 10,
+      "speed": 2.5,
+      "duration": 124.3
+    },
+    {
+      "id": 19,
+      "sol": 345,
+      "date": "2022-02-07",
+      "distance": 63,
+      "altitude": 10,
+      "speed": 1.0,
+      "duration": 99.8
+    },
+    {
+      "id": 20,
+      "sol": 362,
+      "date": "2022-02-25",
+      "distance": 391,
+      "altitude": 10,
+      "speed": 4.4,
+      "duration": 130.3
+    },
+    {
+      "id": 21,
+      "sol": 375,
+      "date": "2022-03-10",
+      "distance": 370,
+      "altitude": 10,
+      "speed": 3.85,
+      "duration": 129.2
+    },
+    {
+      "id": 22,
+      "sol": 384,
+      "date": "2022-03-19",
+      "distance": 68,
+      "altitude": 10,
+      "speed": 1.0,
+      "duration": 101.4
+    },
+    {
+      "id": 23,
+      "sol": 388,
+      "date": "2022-03-23",
+      "distance": 358,
+      "altitude": 10,
+      "speed": 4.0,
+      "duration": 129.1
+    },
+    {
+      "id": 24,
+      "sol": 398,
+      "date": "2022-04-03",
+      "distance": 47,
+      "altitude": 10,
+      "speed": 1.45,
+      "duration": 69.5
+    },
+    {
+      "id": 25,
+      "sol": 403,
+      "date": "2022-04-08",
+      "distance": 704,
+      "altitude": 10,
+      "speed": 5.5,
+      "duration": 161.3
+    },
+    {
+      "id": 26,
+      "sol": 414,
+      "date": "2022-04-19",
+      "distance": 360,
+      "altitude": 8,
+      "speed": 3.8,
+      "duration": 159.0
+    },
+    {
+      "id": 27,
+      "sol": 418,
+      "date": "2022-04-23",
+      "distance": 307,
+      "altitude": 10,
+      "speed": 3.0,
+      "duration": 152.9
+    },
+    {
+      "id": 28,
+      "sol": 423,
+      "date": "2022-04-29",
+      "distance": 418,
+      "altitude": 10,
+      "speed": 3.6,
+      "duration": 152.4
+    },
+    {
+      "id": 29,
+      "sol": 465,
+      "date": "2022-06-11",
+      "distance": 179,
+      "altitude": 10,
+      "speed": 5.5,
+      "duration": 66.6
+    },
+    {
+      "id": 30,
+      "sol": 533,
+      "date": "2022-08-20",
+      "distance": 2,
+      "altitude": 5,
+      "speed": 0.5,
+      "duration": 33.3
+    },
+    {
+      "id": 31,
+      "sol": 550,
+      "date": "2022-09-06",
+      "distance": 97,
+      "altitude": 10,
+      "speed": 4.75,
+      "duration": 55.6
+    },
+    {
+      "id": 32,
+      "sol": 561,
+      "date": "2022-09-17",
+      "distance": 94,
+      "altitude": 10,
+      "speed": 4.75,
+      "duration": 55.3
+    },
+    {
+      "id": 33,
+      "sol": 567,
+      "date": "2022-09-24",
+      "distance": 111,
+      "altitude": 10,
+      "speed": 4.75,
+      "duration": 55.2
+    },
+    {
+      "id": 34,
+      "sol": 625,
+      "date": "2022-11-22",
+      "distance": 0,
+      "altitude": 5,
+      "speed": 0.0,
+      "duration": 18.3
+    },
+    {
+      "id": 35,
+      "sol": 635,
+      "date": "2022-12-03",
+      "distance": 15,
+      "altitude": 14,
+      "speed": 3.0,
+      "duration": 52.0
+    },
+    {
+      "id": 36,
+      "sol": 642,
+      "date": "2022-12-10",
+      "distance": 110,
+      "altitude": 10,
+      "speed": 5.5,
+      "duration": 60.5
+    },
+    {
+      "id": 37,
+      "sol": 649,
+      "date": "2022-12-17",
+      "distance": 62,
+      "altitude": 10,
+      "speed": 3.0,
+      "duration": 55.2
+    },
+    {
+      "id": 38,
+      "sol": 667,
+      "date": "2023-01-04",
+      "distance": 111,
+      "altitude": 10,
+      "speed": 3.5,
+      "duration": 74.3
+    },
+    {
+      "id": 39,
+      "sol": 673,
+      "date": "2023-01-11",
+      "distance": 140,
+      "altitude": 10,
+      "speed": 4.0,
+      "duration": 78.7
+    },
+    {
+      "id": 40,
+      "sol": 681,
+      "date": "2023-01-19",
+      "distance": 178,
+      "altitude": 10,
+      "speed": 3.2,
+      "duration": 91.6
+    },
+    {
+      "id": 41,
+      "sol": 689,
+      "date": "2023-01-27",
+      "distance": 183,
+      "altitude": 10,
+      "speed": 3.0,
+      "duration": 109.1
+    },
+    {
+      "id": 42,
+      "sol": 697,
+      "date": "2023-02-04",
+      "distance": 248,
+      "altitude": 10,
+      "speed": 3.0,
+      "duration": 137.2
+    },
+    {
+      "id": 43,
+      "sol": 708,
+      "date": "2023-02-16",
+      "distance": 390,
+      "altitude": 12,
+      "speed": 4.0,
+      "duration": 146.0
+    },
+    {
+      "id": 44,
+      "sol": 711,
+      "date": "2023-02-19",
+      "distance": 334,
+      "altitude": 12,
+      "speed": 3.5,
+      "duration": 141.3
+    },
+    {
+      "id": 45,
+      "sol": 714,
+      "date": "2023-02-22",
+      "distance": 496,
+      "altitude": 12,
+      "speed": 6.0,
+      "duration": 144.5
+    },
+    {
+      "id": 46,
+      "sol": 717,
+      "date": "2023-02-25",
+      "distance": 445,
+      "altitude": 12,
+      "speed": 5.3,
+      "duration": 135.9
+    },
+    {
+      "id": 47,
+      "sol": 729,
+      "date": "2023-03-09",
+      "distance": 440,
+      "altitude": 12,
+      "speed": 5.3,
+      "duration": 146.1
+    },
+    {
+      "id": 48,
+      "sol": 741,
+      "date": "2023-03-21",
+      "distance": 398,
+      "altitude": 12,
+      "speed": 4.65,
+      "duration": 149.9
+    },
+    {
+      "id": 49,
+      "sol": 752,
+      "date": "2023-04-02",
+      "distance": 282,
+      "altitude": 16,
+      "speed": 6.5,
+      "duration": 142.7
+    },
+    {
+      "id": 50,
+      "sol": 763,
+      "date": "2023-04-13",
+      "distance": 322,
+      "altitude": 18,
+      "speed": 4.6,
+      "duration": 145.7
+    },
+    {
+      "id": 51,
+      "sol": 772,
+      "date": "2023-04-22",
+      "distance": 188,
+      "altitude": 12,
+      "speed": 4.0,
+      "duration": 136.9
+    },
+    {
+      "id": 52,
+      "sol": 776,
+      "date": "2023-04-26",
+      "distance": 363,
+      "altitude": 12,
+      "speed": 3.7,
+      "duration": 145.0
+    },
+    {
+      "id": 53,
+      "sol": 860,
+      "date": "2023-07-22",
+      "distance": 143,
+      "altitude": 5,
+      "speed": 2.5,
+      "duration": 74.9
+    },
+    {
+      "id": 54,
+      "sol": 872,
+      "date": "2023-08-03",
+      "distance": 0,
+      "altitude": 5,
+      "speed": 0.0,
+      "duration": 24.4
+    },
+    {
+      "id": 55,
+      "sol": 881,
+      "date": "2023-08-12",
+      "distance": 264,
+      "altitude": 10,
+      "speed": 4.7,
+      "duration": 142.9
+    },
+    {
+      "id": 56,
+      "sol": 894,
+      "date": "2023-08-25",
+      "distance": 410,
+      "altitude": 12,
+      "speed": 5.3,
+      "duration": 140.9
+    },
+    {
+      "id": 57,
+      "sol": 902,
+      "date": "2023-09-03",
+      "distance": 217,
+      "altitude": 10,
+      "speed": 3.0,
+      "duration": 128.6
+    },
+    {
+      "id": 58,
+      "sol": 910,
+      "date": "2023-09-11",
+      "distance": 174,
+      "altitude": 10,
+      "speed": 3.0,
+      "duration": 106.8
+    },
+    {
+      "id": 59,
+      "sol": 915,
+      "date": "2023-09-16",
+      "distance": 0,
+      "altitude": 20,
+      "speed": 0.0,
+      "duration": 142.6
+    },
+    {
+      "id": 60,
+      "sol": 924,
+      "date": "2023-09-25",
+      "distance": 340,
+      "altitude": 16,
+      "speed": 8.0,
+      "duration": 132.8
+    },
+    {
+      "id": 61,
+      "sol": 933,
+      "date": "2023-10-05",
+      "distance": 0,
+      "altitude": 24,
+      "speed": 0.0,
+      "duration": 129.5
+    },
+    {
+      "id": 62,
+      "sol": 940,
+      "date": "2023-10-12",
+      "distance": 268,
+      "altitude": 18,
+      "speed": 10.0,
+      "duration": 121.1
+    },
+    {
+      "id": 63,
+      "sol": 947,
+      "date": "2023-10-19",
+      "distance": 579,
+      "altitude": 12,
+      "speed": 6.3,
+      "duration": 142.6
+    },
+    {
+      "id": 64,
+      "sol": 954,
+      "date": "2023-10-27",
+      "distance": 411,
+      "altitude": 12,
+      "speed": 5.8,
+      "duration": 139.1
+    },
+    {
+      "id": 65,
+      "sol": 960,
+      "date": "2023-11-02",
+      "distance": 7,
+      "altitude": 10,
+      "speed": 1.0,
+      "duration": 48.0
+    },
+    {
+      "id": 66,
+      "sol": 961,
+      "date": "2023-11-03",
+      "distance": 1,
+      "altitude": 3,
+      "speed": 1.0,
+      "duration": 23.0
+    },
+    {
+      "id": 67,
+      "sol": 990,
+      "date": "2023-12-02",
+      "distance": 393,
+      "altitude": 12,
+      "speed": 5.3,
+      "duration": 135.9
+    },
+    {
+      "id": 68,
+      "sol": 1003,
+      "date": "2023-12-15",
+      "distance": 702,
+      "altitude": 16,
+      "speed": 10.0,
+      "duration": 131.1
+    },
+    {
+      "id": 69,
+      "sol": 1007,
+      "date": "2023-12-20",
+      "distance": 705,
+      "altitude": 16,
+      "speed": 10.0,
+      "duration": 135.4
+    },
+    {
+      "id": 70,
+      "sol": 1009,
+      "date": "2023-12-22",
+      "distance": 260,
+      "altitude": 12,
+      "speed": 3.0,
+      "duration": 132.9
+    },
+    {
+      "id": 71,
+      "sol": 1024,
+      "date": "2024-01-06",
+      "distance": 0,
+      "altitude": 12,
+      "speed": 7.0,
+      "duration": 35.0
+    },
+    {
+      "id": 72,
+      "sol": 1035,
+      "date": "2024-01-18",
+      "distance": 0,
+      "altitude": 12,
+      "speed": 0.0,
+      "duration": 32.0
+    }
+  ],
+  "source": "https://science.nasa.gov/wp-content/uploads/2024/06/ingenuity-helicopter-flight-log.pdf",
+  "dateZone": "America/Los_Angeles",
+  "units": {
+    "distance": "m",
+    "altitude": "m",
+    "speed": "m/s",
+    "duration": "s"
+  }
+}

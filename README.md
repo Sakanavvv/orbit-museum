@@ -1,0 +1,63 @@
+# 星迹 · 月球与火星探索馆
+
+[进入月球馆](https://sakanavvv.github.io/orbit-museum/#moon)　·　[进入火星馆](https://sakanavvv.github.io/orbit-museum/#mars)　·　[双馆策划案](Design/双馆策划案.md)　·　[探测年表和原始出处](Design/探测年表.md)
+
+**登月舱返回时，为什么只剩一半？** 先拆开阿波罗登月舱，再看看柯林斯在轨道上拍下的照片。切到火星馆，把毅力号从大气层送到地面。两次旅程在同一个 Unity Web 展馆中相遇。
+
+![月球馆，登月舱、月球车与可选着陆点的月球](Previews/desk-moon-entrance.jpg)
+
+## 第一次来，可以这样逛
+
+1. **登月舱**　点舷梯和乘员舱，按「两级分离」，然后打开「鹰号归来」对照实拍。换到「月球车」可以启动轮组，观察天线和车载摄像机。
+2. **探测史**　用右上角年表浏览 21 条月球记录与 14 条火星记录。试着从阿波罗 8 号《地出》读到 11 号登月，再看看 13 号遇到了什么。每条都可查原始资料。
+3. **着陆点**　从年表进入三维月球。选中阿波罗 11、12、14、15、16、17 号中的任意一项，对比登月人员、月面停留时长和样本质量。点金色标记回看该任务，拖动可以看到月背。
+4. **月面档案**　放大静海基地的八帧拼接照，打开 56 秒的登月原声转播，比较原片与修复片。登月舱着陆和人类第一次踏上月面是两个时刻，展签注明时间口径。
+
+| 两级分离 | 任务年表 |
+|---|---|
+| ![月面上的下降级与升起的乘员舱](Previews/desk-moon-module.jpg) | ![阿波罗 11 号](Previews/desk-timeline.jpg) |
+| **月球车轮组与天线** | **月面着陆点** |
+| ![月球车](Previews/desk-moon-rover.jpg) | ![月球表面与着陆点](Previews/desk-moon-sites.jpg) |
+
+## 从零认识火星
+
+点顶部「火星馆」，打开「探测史」。先找水手 4 号的近距离飞越、海盗 1 号的地面彩照，再看探路者放下的小车，最后看看机智号怎样离开地面。年表还包括天问一号与祝融号。
+
+| 着陆实验 | 机智号历史记录 |
+|---|---|
+| ![火星车由缆绳下放](Previews/desk-mars-descent.jpg) | ![第 61 次飞行](Previews/desk-flight61.jpg) |
+
+- **着陆实验**　按「自动演示」或逐步切换进入、开伞、制动、悬吊、触地。观察火星车落地后，下降级去了哪里。原理依据 [NASA 火星着陆说明](https://science.nasa.gov/planetary-science/programs/mars-exploration/mission-timeline/how-we-land-on-mars/)及[动力下降](https://science.nasa.gov/resource/powered-descent-for-perseverance-illustration/)与[触地示意](https://science.nasa.gov/resource/perseverance-touching-down-on-mars-illustration/)。
+- **毅力号和机智号**　检查两台相机，比较直升机的第 1、61、69 和 72 次飞行。首飞持续 39.1 秒，为什么水平距离是零？去放映区看看保留起降过程的无声短片。
+- **杰泽罗**　左右拖动水平 360° 拼接全景，展开原图，还能观察岩石、样本管和攀坡轮迹。
+
+## 怎样操作
+
+建议使用桌面端支持 WebGL 2 与 WebAssembly 的浏览器。按 WASD 或方向键行走，拖动环视。点击三维展签、展馆地图或底部展区按钮快速到达。模型视图中拖动环绕，滚轮缩放。数字 1 至 4 切换展区，火星馆另有 5，Esc 返回展台旁，0 回入口。触屏可用左下角的方向键和单指拖动。中文朗读依赖设备及浏览器的语音服务。
+
+## 工程与数据
+
+- **运行时**　Unity 6000.6.11f1，内置渲染管线。两个展馆各自管理场景根节点，首次进入时构建，返回时复用。[展馆](Assets/Scripts/Hall.cs)按材质合批，[月球馆](Assets/Scripts/Luna.cs)用经纬网格和自定义着色器生成月球。[控制器](Assets/Scripts/Gallery.cs)处理行走、避障、环绕、模型动作与坐标投影。[着陆演示](Assets/Scripts/Descent.cs)独立驱动五种状态。
+- **模型**　NASA 登月舱、毅力号与机智号经 Blender 转换，保留可动节点。月球车根据公开资料独立建模。[月球展品、模型作者与尺寸](SourceMoon/Models/README.md) · [火星展品与校验](SourceModels/README.md)
+- **影像**　[新增档案与作者](SourceMoon/Archive/credits.md) · [火星影像与 72 条飞行记录](SourceMedia/credits.md)。月面贴图及高程来自 [NASA CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/)，Ernie Wright，NASA Goddard / Arizona State University。影片在点开后才加载。
+- **网页**　[Unity 网页模板](Assets/WebGLTemplates/Ares/)与[双向脚本桥](Assets/Plugins/WebGL/Museum.jslib)连接中文展签、可访问的按钮、影片、资料链接和[任务数据](Assets/StreamingAssets/history.json)。模板目录保留首版名称，两个版本独立发布。
+- **边界**　展馆是原创虚拟空间。模型、月面坐标和历史摘要用于展品级数字孪生演示。飞行高度按 1∶20 映射，火星着陆、分级和轮组是结构示意。未接入实时遥测，未复原逐秒飞行轨迹。月面宽景只有部分视野。科普作品由 Sakanavvv 独立发布，NASA 和任务机构未参与或背书。外部资源按各自来源条件使用。
+
+## 运行和验证
+
+可以直接预览仓库内的已构建版本。在项目根目录执行以下命令，再打开[本地展馆](http://127.0.0.1:8811/)。
+
+```sh
+python3 -m http.server 8811 --bind 127.0.0.1 --directory docs
+```
+
+重新构建请安装该版 Unity 及 Web Build Support，打开根目录，选择菜单 **Orbit → Rebuild museum and Web player**。构建菜单会重新生成 `Assets/Orbit.unity`，展陈由脚本创建，场景手动修改应另存。完整界面请使用浏览器运行 `Web/`。GitHub Pages 从主分支 `docs/` 发布，更新时同步该目录并保留 `.nojekyll`。
+
+安装 Playwright，设置 `CHROME` 为本机 Chrome 路径，或使用 macOS 默认路径。在上述服务运行时执行检查。`MUSEUM_URL` 可指定其他站点，`SHOT_DIR` 可指定输出路径。
+
+```sh
+node QA/dual.cjs
+node QA/tour.cjs
+```
+
+[原版《赤迹》试玩](https://sakanavvv.github.io/ares-museum/)与[原工程及首版策划](https://github.com/Sakanavvv/ares-museum)独立保留。
